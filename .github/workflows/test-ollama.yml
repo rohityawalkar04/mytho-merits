@@ -1,6 +1,16 @@
 name: Test Ollama Story Generation
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "src/groq_client.py"
+      - "src/story.py"
+      - "src/hindi_story_reviewer.py"
+      - "src/scriptural_validator.py"
+      - "scripts/test_ollama.py"
+      - "tests/test_ollama_client.py"
+      - ".github/workflows/test-ollama.yml"
   workflow_dispatch:
     inputs:
       topic:
