@@ -4,7 +4,7 @@ This is a language/editorial review, not an authoritative scripture fact-check.
 """
 import json
 import os
-import requests
+from src.groq_client import groq_chat_completion
 
 from src.relationship_engine import relationship_guidance
 
@@ -44,28 +44,17 @@ Return the corrected story JSON only. If a historical/scriptural detail cannot b
 STORY JSON:
 {json.dumps(story, ensure_ascii=False)}
 """
-    response = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        json={
-            "model": model,
-            "temperature": 0.2,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": REVIEW_SYSTEM},
-                {"role": "user", "content": prompt},
-            ],
-        },
-        timeout=90,
+    result = groq_chat_completion(
+        api_key=key,
+        model=model,
+        temperature=0.2,
+        messages=[
+            {"role": "system", "content": REVIEW_SYSTEM},
+            {"role": "user", "content": prompt},
+        ],
     )
-    if not response.ok:
-        try:
-            detail = response.json().get("error", {}).get("message", response.text)
-        except ValueError:
-            detail = response.text
-        raise RuntimeError(f"Groq review returned HTTP {response.status_code}: {detail}")
     try:
-        reviewed = json.loads(response.json()["choices"][0]["message"]["content"])
+        reviewed = json.loads(result["choices"][0]["message"]["content"])
     except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
         raise RuntimeError("Groq review returned invalid JSON") from exc
     return reviewed
