@@ -26,9 +26,7 @@ def validate_story(data: dict, scene_count: int) -> bool:
 def build_narration(data: dict) -> str:
     """Build voiceover text without repeating the selected hook in scene narration."""
     hook = (data.get("selected_hook") or "").strip()
-    parts = []
-    if hook:
-        parts.append(hook)
+    parts = [hook] if hook else []
     for scene in data.get("scenes", []):
         narration = (scene.get("narration") or "").strip()
         if not narration:
@@ -42,4 +40,4 @@ def build_narration(data: dict) -> str:
     closing = (data.get("closing_line") or "").strip()
     if closing and (not parts or closing != parts[-1]):
         parts.append(closing)
-    return "\\n\\n".join(parts) + ("\\n" if parts else "")
+    return "\n\n".join(parts) + ("\n" if parts else "")
