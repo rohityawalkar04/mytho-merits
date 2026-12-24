@@ -247,3 +247,22 @@ def test_missing_source_note_gets_explicit_unverified_placeholder():
     assert "स्रोत-परंपरा" in result["source_note"]
     assert any("Human source verification is mandatory" in warning
                for warning in result["review_warnings"])
+
+
+def test_missing_title_is_derived_from_user_supplied_topic():
+    from src.story import ensure_story_title
+
+    data = {"scenes": []}
+    result = ensure_story_title(data, "हनुमान जी और संजीवनी बूटी")
+    assert result["title"] == "हनुमान जी और संजीवनी बूटी"
+    assert any("supplied topic was used" in warning
+               for warning in result["review_warnings"])
+
+
+def test_existing_title_is_not_overwritten():
+    from src.story import ensure_story_title
+
+    data = {"title": "मॉडल का शीर्षक"}
+    result = ensure_story_title(data, "विषय")
+    assert result["title"] == "मॉडल का शीर्षक"
+    assert "review_warnings" not in result
