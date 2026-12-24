@@ -20,6 +20,10 @@ def groq_chat_completion(*, api_key: str, model: str, messages: list, temperatur
         "model": model,
         "temperature": temperature,
         "messages": messages,
+        # Groq's default completion budget is too small for a 10-scene JSON story.
+        # Leave headroom for GPT-OSS reasoning tokens as well as the JSON payload.
+        "max_completion_tokens": int(__import__("os").getenv("GROQ_MAX_COMPLETION_TOKENS", "16384")),
+        "reasoning_effort": __import__("os").getenv("GROQ_REASONING_EFFORT", "low"),
     }
 
     last_error = None
