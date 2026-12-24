@@ -31,9 +31,10 @@ jobs:
       MAX_BUDGET_INR: ${{ inputs.max_budget_inr }}
       TOPIC: ${{ inputs.topic }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
-      FAL_IMAGE_MODEL: ${{ vars.FAL_IMAGE_MODEL || 'fal-ai/flux-2/dev' }}
+      FAL_IMAGE_MODEL: ${{ vars.FAL_IMAGE_MODEL || 'fal-ai/flux-2' }}
       SARVAM_TTS_MODEL: ${{ vars.SARVAM_TTS_MODEL || 'bulbul:v4-flash' }}
-      SARVAM_SPEAKER: ${{ vars.SARVAM_SPEAKER || 'ishita_hi_devotional' }}
+      SARVAM_SPEAKER: ${{ vars.SARVAM_SPEAKER || 'nachiket_hi_devotional' }}
+      SARVAM_SPEECH_SAMPLE_RATE: ${{ vars.SARVAM_SPEECH_SAMPLE_RATE || '24000' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
