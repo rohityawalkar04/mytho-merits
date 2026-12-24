@@ -102,6 +102,33 @@ def get_source_dossier(topic: str) -> dict:
     return matches[0]
 
 
+
+def validate_claim_audit(claims_checked: object, scene_count: int) -> str | None:
+    """Deterministically reject incomplete or contradictory reviewer audit records."""
+    if not isinstance(claims_checked, list) or not claims_checked:
+        return "claims_checked must be a non-empty list"
+    covered = set()
+    for index, item in enumerate(claims_checked):
+        if not isinstance(item, dict):
+            return f"claim audit item {index + 1} is not an object"
+        status = str(item.get("status", "")).upper()
+        if status not in {"SUPPORTED", "REMOVED"}:
+            return f"claim audit item {index + 1} has non-final status {status!r}"
+        scene_numbers = item.get("scene_numbers")
+        if not isinstance(scene_numbers, list) or not scene_numbers:
+            return f"claim audit item {index + 1} has no scene_numbers"
+        for number in scene_numbers:
+            if not isinstance(number, int) or isinstance(number, bool) or not 1 <= number <= scene_count:
+                return f"claim audit item {index + 1} has invalid scene number {number!r}"
+            covered.add(number)
+        if not isinstance(item.get("claim"), str) or not item["claim"].strip():
+            return f"claim audit item {index + 1} has no claim description"
+    missing = sorted(set(range(1, scene_count + 1)) - covered)
+    if missing:
+        return f"claim audit does not cover scenes {missing}"
+    return None
+
+
 def review_scriptural_accuracy(story: dict, topic: str) -> dict:
     """Return an independently reviewed story or fail closed."""
     dossier = get_source_dossier(topic)
@@ -133,13 +160,18 @@ Check especially:
 Return JSON with exactly these keys:
 {{
   "verdict": "PASS or REJECT",
-  "claims_checked": [{{"claim": "...", "status": "SUPPORTED|UNSUPPORTED|CONTRADICTED", "source_passage": "... or null", "reason": "..."}}],
+  "claims_checked": [{{"claim": "...", "status": "SUPPORTED|REMOVED", "scene_numbers": [1], "source_passage": "... or null", "reason": "..."}}],
   "corrections_made": ["..."],
   "story": {{ ... complete corrected story JSON ... }}
 }}
-PASS only if every factual plot claim is SUPPORTED or safely removed/rephrased.
-Any CONTRADICTED claim must be corrected. Any material UNSUPPORTED claim must be
-removed or the verdict must be REJECT. Keep exactly {len(story.get("scenes", []))} scenes.
+Audit the FINAL corrected story, not the rejected draft: every remaining factual claim is SUPPORTED;
+any unsupported or contradicted draft claim that you removed must be marked REMOVED.
+Every scene number from 1 through {len(story.get("scenes", []))} must appear in at least one
+claims_checked.scene_numbers entry. If a scene contains no factual claim, add an explicit
+"no factual claim; visual transition only" audit entry for that scene.
+PASS only when all final claims are SUPPORTED or REMOVED, all scenes are covered, and
+every reference is present in the supplied dossier. Do not mark a contradicted claim SUPPORTED.
+Keep exactly {len(story.get("scenes", []))} scenes.
 Attach the dossier tradition and passage references to source_note. Never fabricate
 a verse number or source reference.
 
@@ -186,10 +218,14 @@ STORY TO CHECK:
         }
     verdict = str((result or {}).get("verdict", "")).upper()
     reviewed = (result or {}).get("story")
-    if verdict != "PASS" or not isinstance(reviewed, dict):
+    audit_error = validate_claim_audit(
+        (result or {}).get("claims_checked"), len(story.get("scenes", []))
+    )
+    if verdict != "PASS" or not isinstance(reviewed, dict) or audit_error:
         raise ValueError(
             "SCRIPTURAL_ACCURACY_REJECTED: Independent source-grounded review "
             "failed after 2 attempts. "
+            + (f" Audit error: {audit_error}." if audit_error else "")
             + json.dumps((result or {}).get("claims_checked", []), ensure_ascii=False)[:3000]
         )
     if len(reviewed.get("scenes", [])) != len(story.get("scenes", [])):
@@ -201,6 +237,8 @@ STORY TO CHECK:
         "references": dossier["references"],
         "claims_checked": result.get("claims_checked", []),
         "corrections_made": result.get("corrections_made", []),
-        "limitation": "AI-assisted comparison against curated source notes; not a scholarly certification."
+        "limitation": "AI-assisted comparison against curated source notes; not a scholarly certification.",
+        "historical_status": "TEXTUAL_TRADITION_NOT_INDEPENDENTLY_HISTORICALLY_VERIFIED",
+        "historical_note": "This output retells the cited religious text/tradition. It does not claim independent archaeological or modern historical verification."
     }
     return reviewed
