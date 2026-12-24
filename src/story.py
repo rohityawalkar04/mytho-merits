@@ -63,9 +63,8 @@ Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
     )
 
     data = json.loads(result["choices"][0]["message"]["content"])
-    validate_story(data, scene_count)
-
-    # Independent editorial pass using the same Groq provider; no additional API/service.
-    reviewed = review_story(data)
+    # Let the reviewer repair correctable structural issues (e.g. a missing scene),
+    # then enforce the exact schema before downstream rendering.
+    reviewed = review_story(data, scene_count)
     validate_story(reviewed, scene_count)
     return reviewed
