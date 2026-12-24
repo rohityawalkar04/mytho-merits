@@ -9,10 +9,17 @@ Hindi Hindu-mythology Shorts generator. Creates a vertical MP4 for manual downlo
 - A deliberate 0–3 second hook, plus story-retention beats.
 - Target estimated production spend ₹18; hard estimated spend cap ₹20 per reel.
 
+## Voice and narration
+- Sarvam Bulbul model: `bulbul:v4-flash`
+- Speaker: `nachiket_hi_devotional`
+- Language: Hindi (`hi-IN`), speech sample rate: 24 kHz.
+- The repository is Python-based, so it calls Sarvam's REST TTS endpoint and saves WAV audio for the existing FFmpeg render pipeline. This uses the same model, speaker, and sample-rate settings as the Node streaming example; it does not require adding the Node SDK or changing the project to JavaScript.
+- The speaker ID is taken from the Sarvam code example supplied for this project. The first paid run must still verify that the ID is enabled for the account and supported by the selected model.
+
 ## Character consistency: honest limitation
 The pipeline creates a detailed character bible for each story and repeats the exact facial, hair, costume, jewelry, body-proportion and color descriptions in every scene prompt. It also uses a controlled seed family and consistent visual direction.
 
-True image-reference conditioning is **not enabled** in the ₹20 production path. The FLUX.2 text-to-image endpoint used for budget control does not accept reference images; fal's reference-edit endpoint is priced at $0.05 per megapixel on both input and output, which would make 10 scene edits exceed the budget by a wide margin. So this approach improves consistency but cannot guarantee the same face in every image. We will review the first generated reel and only consider a reference-edit model if its cost can be brought within budget.
+True image-reference conditioning is **not enabled** in the ₹20 production path. The FLUX.2 text-to-image endpoint used for budget control does not accept reference images; fal's reference-edit endpoint is priced significantly higher and is not included in the current budget path. So this approach improves consistency but cannot guarantee the same face in every image.
 
 ## GitHub setup
 Add these repository Actions secrets (never commit keys):
@@ -24,7 +31,8 @@ Optional repository variables:
 - `GROQ_MODEL` (default: `llama-3.3-70b-versatile`)
 - `FAL_IMAGE_MODEL` (default: `fal-ai/flux-2`)
 - `SARVAM_TTS_MODEL` (default: `bulbul:v4-flash`)
-- `SARVAM_SPEAKER` (default: `ishita_hi_devotional`)
+- `SARVAM_SPEAKER` (default: `nachiket_hi_devotional`)
+- `SARVAM_SPEECH_SAMPLE_RATE` (default: `24000`)
 
 The workflow is manual-only. It will fail safely if secrets are missing. It will not run automatically on push and no paid generation is triggered by adding these files.
 
@@ -35,7 +43,7 @@ The workflow is manual-only. It will fail safely if secrets are missing. It will
 4. Download the `mytho-merits-short` artifact from the completed run.
 
 ## Budget safety
-The app estimates each provider call before starting and stops when the configured estimate would exceed ₹20. Current estimates are placeholders based on previous test assumptions: ₹1.40 per scene image, ₹2 for narration and ₹0.10 for LLM. At 10 scenes, this totals an estimated ₹16.10. Provider billing can differ due to taxes, currency conversion, model price changes or provider-side charges; this is an estimated-spend guard, not a guaranteed invoice cap. No automatic retries or AI video generation are enabled.
+The app estimates each provider call before starting and stops when the configured estimate would exceed ₹20. Current estimates are placeholders based on previous test assumptions: ₹1.40 per scene image, ₹2 for narration and ₹0.10 for LLM. At 10 scenes, this totals an estimated ₹16.10. Provider billing can differ; this is an estimated-spend guard, not a guaranteed invoice cap. No automatic retries or AI video generation are enabled.
 
 ## Local development
 Python 3.11+, FFmpeg and the requirements in `requirements.txt` are needed.
@@ -46,6 +54,6 @@ python -m src.main --topic "अभिमन्यु चक्रव्यूह
 
 ## First-run validation needed
 - Confirm the selected fal image model is enabled for the account and validate generated image quality.
-- Confirm the Sarvam speaker ID is enabled for the selected Bulbul model.
+- Verify `nachiket_hi_devotional` is accepted by the account's `bulbul:v4-flash` TTS endpoint.
 - Inspect Hindi subtitle font, narration pronunciation and timing.
 - Character identity is prompt-constrained, not guaranteed pixel-perfect.
