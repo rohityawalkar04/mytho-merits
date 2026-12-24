@@ -67,15 +67,27 @@ def preserve_scene_count(original: dict, reviewed: dict, scene_count: int) -> di
         reviewed["review_warnings"] = warnings
     for field, is_valid in required_fields.items():
         if not is_valid(reviewed.get(field)):
-            if field not in original or not is_valid(original.get(field)):
+            if field in original and is_valid(original.get(field)):
+                reviewed[field] = original[field]
+                warnings.append(
+                    f"Reviewer omitted or invalidated '{field}'; original draft value restored."
+                )
+            elif field == "source_note":
+                # Never invent a scripture/source attribution. Preserve the draft
+                # but make the missing provenance explicit and require human review.
+                reviewed[field] = (
+                    "स्रोत-परंपरा प्रारंभिक मसौदे में निर्दिष्ट नहीं है; "
+                    "प्रकाशन से पहले कथा के विवरण की चुने गए मूल ग्रंथ/परंपरा से पुष्टि आवश्यक है।"
+                )
+                warnings.append(
+                    "Initial Groq draft omitted 'source_note'; an explicit unverified-source "
+                    "placeholder was inserted. Human source verification is mandatory."
+                )
+            else:
                 raise ValueError(
                     f"Story draft is missing required top-level field '{field}'; "
                     "cannot safely restore reviewer output."
                 )
-            reviewed[field] = original[field]
-            warnings.append(
-                f"Reviewer omitted or invalidated '{field}'; original draft value restored."
-            )
 
     # Restore any validator-critical scene fields the reviewer accidentally drops.
     scene_field_validators = {
