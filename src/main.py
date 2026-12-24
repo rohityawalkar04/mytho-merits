@@ -5,17 +5,31 @@ from src.story import generate_story
 from src.providers import fal_generate_image, sarvam_tts
 from src.render import render
 from src.budget import Budget
+from src.topic_catalog import CATEGORIES, episodes_for_category, category_label
+from src.story_history import load_history, find_duplicate, append_story
 
 ROOT=Path(__file__).resolve().parents[1]
 def main():
     p=argparse.ArgumentParser()
-    p.add_argument("--topic",required=True)
+    p.add_argument("--topic", default=None, help="Explicit source-backed episode (optional when --category is used)")
+    p.add_argument("--category", choices=[key for key, _ in CATEGORIES], default=None, help="Mythology category; the pipeline selects a source-backed episode")
     p.add_argument("--output",default="output/mytho-merits-short.mp4")
     args=p.parse_args()
+    if not args.topic and not args.category:
+        p.error("Provide --category or --topic")
     cfg=yaml.safe_load((ROOT/"config/defaults.yaml").read_text())
     cap=float(os.getenv("MAX_BUDGET_INR",cfg["budget"]["max_inr"]))
     if cap>20: raise ValueError("MAX_BUDGET_INR cannot exceed ₹20")
     budget=Budget(cap)
+    history_path=ROOT/"output"/"story-history.json"
+    history=load_history(history_path)
+    category=args.category or "custom"
+    topic=args.topic
+    if args.category:
+        eligible=episodes_for_category(args.category)
+        counts={candidate: sum(1 for item in history if item.get("category")==args.category and item.get("topic")==candidate) for candidate in eligible}
+        topic=min(eligible, key=lambda candidate: counts[candidate])
+        print(f"Selected category: {category_label(args.category)}; source-backed episode: {topic}")
     for secret in ("FAL_KEY","SARVAM_API_KEY","GROQ_API_KEY"):
         if not os.getenv(secret): raise RuntimeError(f"Missing required environment variable: {secret}")
     if not shutil.which("ffmpeg") or not shutil.which("ffprobe"):
@@ -25,7 +39,19 @@ def main():
     work.mkdir(parents=True)
     b=cfg["budget"]
     budget.reserve(b["llm_cost_inr"],"story generation")
-    story=generate_story(args.topic,cfg["story"]["scene_count"])
+    story=None
+    prior=[item.get("story") for item in history if item.get("category")==category and isinstance(item.get("story"),dict)]
+    for generation_attempt in range(1,4):
+        candidate=generate_story(topic,cfg["story"]["scene_count"],previous_stories=prior)
+        duplicate=find_duplicate(candidate, [item for item in history if item.get("category")==category])
+        if duplicate is None:
+            story=candidate
+            break
+        print(f"Near-duplicate story rejected (attempt {generation_attempt}/3; similarity={duplicate['similarity']}; previous={duplicate['title']}). Retrying with prior-story context.")
+        prior=prior+[candidate]
+    if story is None:
+        raise RuntimeError("UNIQUE_STORY_NOT_FOUND: Groq produced a duplicate/near-duplicate after 3 attempts; no story will be rendered.")
+    history=append_story(history_path,history,story,category,topic)
     if not story["scenes"][0]["narration"].strip().startswith(story["selected_hook"].strip()):
         story["scenes"][0]["narration"]=story["selected_hook"].strip()+" "+story["scenes"][0]["narration"].strip()
     (work/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
