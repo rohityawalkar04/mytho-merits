@@ -76,6 +76,36 @@ def preserve_scene_count(original: dict, reviewed: dict, scene_count: int) -> di
             warnings.append(
                 f"Reviewer omitted or invalidated '{field}'; original draft value restored."
             )
+
+    # Restore any validator-critical scene fields the reviewer accidentally drops.
+    scene_field_validators = {
+        "narration": lambda value: isinstance(value, str) and bool(value.strip()),
+        "visual": lambda value: isinstance(value, str) and bool(value.strip()),
+        "motion": lambda value: isinstance(value, str) and bool(value.strip()),
+        "characters": lambda value: isinstance(value, list) and bool(value),
+        "dialogue": lambda value: isinstance(value, list),
+    }
+    original_scenes = original.get("scenes", [])
+    for index, scene in enumerate(reviewed.get("scenes", [])):
+        if not isinstance(scene, dict):
+            if index < len(original_scenes) and isinstance(original_scenes[index], dict):
+                reviewed["scenes"][index] = original_scenes[index]
+                warnings.append(
+                    f"Reviewer returned an invalid scene at position {index + 1}; "
+                    "original scene restored."
+                )
+            continue
+        source_scene = original_scenes[index] if index < len(original_scenes) else {}
+        if not isinstance(source_scene, dict):
+            source_scene = {}
+        for field, is_valid in scene_field_validators.items():
+            if not is_valid(scene.get(field)) and is_valid(source_scene.get(field)):
+                scene[field] = source_scene[field]
+                warnings.append(
+                    f"Reviewer omitted or invalidated scene {index + 1} '{field}'; "
+                    "original value restored."
+                )
+
     if not warnings:
         reviewed.pop("review_warnings", None)
     return reviewed
