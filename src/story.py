@@ -43,8 +43,8 @@ def ensure_story_title(data: dict, topic: str) -> dict:
 def generate_story(topic: str, scene_count: int = 10, previous_stories: list[dict] | None = None) -> dict:
     # Fail before spending any Groq tokens if no curated source dossier exists.
     get_source_dossier(topic)
-    key = os.environ["GROQ_API_KEY"]
-    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    key = os.getenv("GROQ_API_KEY", "ollama-local")
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if os.getenv("LLM_PROVIDER", "groq").lower() == "ollama" else os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     schema = {
         "title": "Hindi title",
         "source_note": "tradition/source or note that versions vary",
