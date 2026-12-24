@@ -3,11 +3,9 @@ import json
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
 from src.story import generate_story
 
 def main():
-    load_dotenv()
     parser = argparse.ArgumentParser(description="Groq-only Hindi mythology story test")
     parser.add_argument("--topic", default="हनुमान जी और संजीवनी बूटी")
     parser.add_argument("--scenes", type=int, default=10)
