@@ -1,6 +1,6 @@
 import json
 import os
-from src.groq_client import groq_chat_completion, parse_json_response
+from src.groq_client import groq_json_completion
 
 from src.relationship_engine import relationship_guidance
 from src.story_validator import validate_story
@@ -56,14 +56,10 @@ Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
         {"role": "system", "content": SYSTEM},
         {"role": "user", "content": prompt},
     ]
-    result = groq_chat_completion(
-        api_key=key,
-        model=model,
-        temperature=0.55,
-        messages=messages,
+    data = groq_json_completion(
+        api_key=key, model=model, temperature=0.55,
+        messages=messages, stage="story generation",
     )
-
-    data = parse_json_response(result, "story generation")
 
     # Groq can occasionally ignore the requested scene count. Retry the draft
     # once with an explicit repair instruction before invoking the editor.
@@ -80,16 +76,14 @@ cultural accuracy constraints. Return JSON only.
 
 Previous draft:
 {json.dumps(data, ensure_ascii=False)}"""
-        result = groq_chat_completion(
-            api_key=key,
-            model=model,
-            temperature=0.35,
+        data = groq_json_completion(
+            api_key=key, model=model, temperature=0.35,
             messages=[
                 {"role": "system", "content": SYSTEM},
                 {"role": "user", "content": repair_prompt},
             ],
+            stage="scene-count repair",
         )
-        data = parse_json_response(result, "scene-count repair")
         scenes = data.get("scenes") if isinstance(data, dict) else None
         if not isinstance(scenes, list) or len(scenes) != scene_count:
             actual = len(scenes) if isinstance(scenes, list) else "missing"
