@@ -132,8 +132,8 @@ def validate_claim_audit(claims_checked: object, scene_count: int) -> str | None
 def review_scriptural_accuracy(story: dict, topic: str) -> dict:
     """Return an independently reviewed story or fail closed."""
     dossier = get_source_dossier(topic)
-    key = os.environ["GROQ_API_KEY"]
-    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    key = os.getenv("GROQ_API_KEY", "ollama-local")
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if os.getenv("LLM_PROVIDER", "groq").lower() == "ollama" else os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     system = """You are an independent Hindu scripture fact-checker, not the story author.
 Use ONLY the supplied source dossier as evidence. Do not use model memory to fill gaps.
 A claim absent from the dossier is UNSUPPORTED, not automatically true.
