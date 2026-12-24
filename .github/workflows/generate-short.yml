@@ -78,7 +78,7 @@ jobs:
       - name: Restore story history
         uses: actions/cache@v4
         with:
-          path: output/story-history.json
+          path: .cache/story-history.json
           key: mytho-story-history-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             mytho-story-history-
