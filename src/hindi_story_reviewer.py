@@ -23,7 +23,7 @@ Do not turn newly written dialogue into a scripture quotation. Preserve is_scrip
 """
 
 
-def review_story(story: dict) -> dict:
+def review_story(story: dict, scene_count: int) -> dict:
     key = os.environ["GROQ_API_KEY"]
     model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     prompt = f"""Review and correct this complete Hindi mythology Short.
@@ -37,7 +37,7 @@ Mandatory review checklist:
 5. Scene logic: each scene must advance the episode; fix nonsensical phrases and implausible actions.
 6. Production language: replace vague/non-filmable motion jargon with a concrete camera or subject movement.
 7. Repetition: selected hook appears only once in the final voiceover; closing line must add something and not repeat the same moral.
-8. Keep exactly {len(story.get("scenes", []))} scenes and preserve required schema fields.
+8. Return exactly {scene_count} scenes, numbered 1 through {scene_count}, and preserve all required schema fields. If the draft has too few or too many scenes, repair the structure without inventing new plot events; split or consolidate existing beats where possible.
 
 Return the corrected story JSON only. If a historical/scriptural detail cannot be confidently verified from the story context, remove the detail or state uncertainty in source_note; do not fabricate certainty.
 
