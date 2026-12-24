@@ -8,22 +8,6 @@ on:
         required: true
         default: "श्रीकृष्ण और सुदामा की मित्रता"
         type: string
-  push:
-    branches: [main]
-    paths:
-      - "src/story.py"
-      - "src/groq_client.py"
-      - "src/hindi_story_reviewer.py"
-      - "src/relationship_engine.py"
-      - "src/story_validator.py"
-      - "src/scriptural_validator.py"
-      - "src/topic_catalog.py"
-      - "src/story_history.py"
-      - "tests/test_scriptural_accuracy.py"
-      - "tests/test_topic_catalog_and_history.py"
-      - "scripts/test_groq.py"
-      - "tests/test_story.py"
-      - ".github/workflows/test-groq.yml"
 
 concurrency:
   group: groq-story-generation-v2-${{ github.workflow }}
