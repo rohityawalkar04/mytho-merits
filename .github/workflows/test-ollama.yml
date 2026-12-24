@@ -37,7 +37,7 @@ jobs:
       OLLAMA_HOST: http://127.0.0.1:11434
       OLLAMA_MODEL: qwen2.5:7b
       OLLAMA_NUM_PREDICT: "8192"
-      TOPIC: ${{ inputs.topic }}
+      TOPIC: ${{ inputs.topic || 'श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
