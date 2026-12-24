@@ -6,7 +6,7 @@ on:
       topic:
         description: "Hindi mythology story topic"
         required: true
-        default: "श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना"
+        default: "श्रीकृष्ण और सुदामा की मित्रता"
         type: string
   push:
     branches: [main]
@@ -36,7 +36,7 @@ jobs:
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-120b' }}
       GROQ_MAX_COMPLETION_TOKENS: "16384"
       GROQ_REASONING_EFFORT: "low"
-      TOPIC: ${{ inputs.topic || 'श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना' }}
+      TOPIC: ${{ inputs.topic || 'श्रीकृष्ण और सुदामा की मित्रता' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
