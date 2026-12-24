@@ -9,7 +9,7 @@ Keep one consistent visual identity per named character. Describe each character
 
 def generate_story(topic: str, scene_count: int = 10) -> dict:
     key = os.environ["GROQ_API_KEY"]
-    model = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
+    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     schema = {
       "title":"Hindi title", "source_note":"tradition/source or note that versions vary",
       "character_bible":[{"name":"character","visual_lock":"stable detailed appearance prompt"}],
@@ -30,7 +30,12 @@ Schema guidance: {json.dumps(schema,ensure_ascii=False)}"""
       headers={"Authorization":f"Bearer {key}","Content-Type":"application/json"},
       json={"model":model,"temperature":0.65,"response_format":{"type":"json_object"},
             "messages":[{"role":"system","content":SYSTEM},{"role":"user","content":prompt}]},timeout=90)
-    r.raise_for_status()
+    if not r.ok:
+        try:
+            detail = r.json().get("error", {}).get("message", r.text)
+        except ValueError:
+            detail = r.text
+        raise RuntimeError(f"Groq API returned HTTP {r.status_code}: {detail}")
     data=json.loads(r.json()["choices"][0]["message"]["content"])
     validate_story(data, scene_count)
     return data
