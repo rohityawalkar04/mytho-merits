@@ -4,6 +4,7 @@ import requests
 
 from src.relationship_engine import relationship_guidance
 from src.story_validator import validate_story
+from src.hindi_story_reviewer import review_story
 
 
 SYSTEM = """You are a culturally careful Hindi storyteller adapting Hindu epic and puranic traditions.
@@ -74,4 +75,8 @@ Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
 
     data = json.loads(response.json()["choices"][0]["message"]["content"])
     validate_story(data, scene_count)
-    return data
+
+    # Independent editorial pass using the same Groq provider; no additional API/service.
+    reviewed = review_story(data)
+    validate_story(reviewed, scene_count)
+    return reviewed
