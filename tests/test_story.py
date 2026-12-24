@@ -7,11 +7,11 @@ def sample_story():
     return {
         "hook_options": [{"text": "a"}, {"text": "b"}, {"text": "c"}],
         "selected_hook": "क्या हनुमान जी पूरा पर्वत उठा लाए?",
-        "character_bible": [{"name": "हनुमान", "visual_lock": "fixed"}],
+        "character_bible": [{"name": "हनुमान", "visual_lock": "बलशाली वानर योद्धा"}],
         "scenes": [{
             "n": 1, "narration": "क्या हनुमान जी पूरा पर्वत उठा लाए? फिर वे आगे बढ़े।",
-            "visual": "v", "motion": "m", "characters": ["हनुमान"],
-            "dialogue": [{
+            "visual": "हनुमान पर्वत की ओर उड़ते हैं", "motion": "कैमरा उनके साथ आगे बढ़ता है",
+            "characters": ["हनुमान"], "dialogue": [{
                 "speaker": "श्रीराम", "listener": "हनुमान",
                 "relationship": "प्रभु और भक्त",
                 "text": "हे हनुमान, लक्ष्मण के प्राण बचाने के लिए संजीवनी बूटी लेकर आओ।",
@@ -41,3 +41,24 @@ def test_dialogue_requires_relationship_context():
 def test_story_validation_rejects_wrong_scene_count():
     with pytest.raises(ValueError, match="Expected exactly"):
         validate_story(sample_story(), 2)
+
+
+def test_hanuman_wings_are_rejected():
+    data = sample_story()
+    data["character_bible"][0]["visual_lock"] += " बड़े पंख"
+    with pytest.raises(ValueError, match="Hanuman.*wings"):
+        validate_story(data, 1)
+
+
+def test_nonsensical_hindi_phrase_is_rejected():
+    data = sample_story()
+    data["scenes"][0]["narration"] = "राम का द्वार धड़क रहा था।"
+    with pytest.raises(ValueError, match="nonsensical Hindi"):
+        validate_story(data, 1)
+
+
+def test_unverified_dialogue_cannot_claim_scriptural_quote():
+    data = sample_story()
+    data["scenes"][0]["dialogue"][0]["is_scriptural_quote"] = True
+    with pytest.raises(ValueError, match="Unverified dialogue"):
+        validate_story(data, 1)
