@@ -1,6 +1,6 @@
 import json
 import os
-from src.groq_client import groq_chat_completion
+from src.groq_client import groq_chat_completion, parse_json_response
 
 from src.relationship_engine import relationship_guidance
 from src.story_validator import validate_story
@@ -63,10 +63,7 @@ Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
         messages=messages,
     )
 
-    try:
-        data = json.loads(result["choices"][0]["message"]["content"])
-    except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
-        raise RuntimeError("Groq story generation returned invalid JSON") from exc
+    data = parse_json_response(result, "story generation")
 
     # Groq can occasionally ignore the requested scene count. Retry the draft
     # once with an explicit repair instruction before invoking the editor.
@@ -92,10 +89,7 @@ Previous draft:
                 {"role": "user", "content": repair_prompt},
             ],
         )
-        try:
-            data = json.loads(result["choices"][0]["message"]["content"])
-        except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
-            raise RuntimeError("Groq scene-count repair returned invalid JSON") from exc
+        data = parse_json_response(result, "scene-count repair")
         scenes = data.get("scenes") if isinstance(data, dict) else None
         if not isinstance(scenes, list) or len(scenes) != scene_count:
             actual = len(scenes) if isinstance(scenes, list) else "missing"
