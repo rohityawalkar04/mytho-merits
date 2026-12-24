@@ -72,7 +72,7 @@ def generate_story(topic: str, scene_count: int = 10, previous_stories: list[dic
     uniqueness_instruction = (
         "Previously generated stories in this category (avoid repeating their plot, hook, scene sequence, or emotional payoff):\n"
         + json.dumps(previous_context, ensure_ascii=False)
-        + "\\nCreate a genuinely distinct retelling angle while remaining strictly within the supplied source dossier. "
+        + "\nCreate a genuinely distinct retelling angle while remaining strictly within the supplied source dossier. "
         "Do not add events or facts merely to make it different. If the source cannot support a distinct story, fail rather than fabricate."
         if previous_context else "This is the first recorded story in this category; choose a clear, source-supported narrative angle."
     )
