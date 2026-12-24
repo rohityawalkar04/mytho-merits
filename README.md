@@ -28,11 +28,10 @@ Add these repository Actions secrets (never commit keys):
 - `GROQ_API_KEY`
 
 Optional repository variables:
-- `GROQ_MODEL` (default: `llama-3.3-70b-versatile`)
+- `GROQ_MODEL` (default: `openai/gpt-oss-120b`)
 - `FAL_IMAGE_MODEL` (default: `fal-ai/flux-2`)
 - `SARVAM_TTS_MODEL` (default: `bulbul:v4-flash`)
 - `SARVAM_SPEAKER` (default: `nachiket_hi_devotional`)
-- `SARVAM_SPEECH_SAMPLE_RATE` (default: `24000`)
 - `SARVAM_SPEECH_SAMPLE_RATE` (default: `24000`)
 
 The workflow is manual-only. It will fail safely if secrets are missing. It will not run automatically on push and no paid generation is triggered by adding these files.
@@ -48,6 +47,9 @@ The app estimates each provider call before starting and stops when the configur
 
 ## Credentials
 Provider credentials are supplied to GitHub Actions only through repository Actions secrets. The repository does not require a committed `.env` file or `.env.example`. For local development, export the required environment variables in your shell without committing them.
+
+## Groq model note
+The previous default `llama-3.3-70b-versatile` was retired for free/developer accounts by Groq on 2026-08-16. The workflows now default to `openai/gpt-oss-120b`. If a repository Actions variable named `GROQ_MODEL` already exists, update it to `openai/gpt-oss-120b` or remove it so the new default applies.
 
 ## First-run validation needed
 - Confirm the selected fal image model is enabled for the account and validate generated image quality.
