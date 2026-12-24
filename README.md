@@ -16,6 +16,12 @@ Hindi Hindu-mythology Shorts generator. Creates a vertical MP4 for manual downlo
 - The repository is Python-based, so it calls Sarvam's REST TTS endpoint and saves WAV audio for the existing FFmpeg render pipeline. This uses the same model, speaker, and sample-rate settings as the Node streaming example; it does not require adding the Node SDK or changing the project to JavaScript.
 - The speaker ID is taken from the Sarvam code example supplied for this project. The first paid run must still verify that the ID is enabled for the account and supported by the selected model.
 
+## Category selection and story uniqueness
+
+The production workflow presents 25 selectable mythology categories (including Ganesha, Mahadev, Krishna, Rama, Hanuman, Ramayana and Mahabharata). The menu is a roadmap, not a claim that all 25 are ready for production: **only Krishna is currently enabled**, because only the Sudama and Govardhana episodes have curated source dossiers. Choosing any other category fails closed with a clear source-library message; it will not ask Groq to invent scriptural details. Add a category to `src/topic_catalog.py`'s `ENABLED_EPISODES` only after adding and reviewing its source dossier in `src/scriptural_validator.py`.
+
+For an enabled category, the workflow selects the least-used curated episode from the persistent story history. Groq receives previous stories as context, and a deterministic fingerprint/Jaccard similarity check rejects exact or near duplicates (threshold 0.72) and retries up to three generations. The history is carried between serialized GitHub Actions runs using the Actions cache. This is a practical duplicate-reduction mechanism, not a mathematical guarantee that every possible retelling is unique. If three attempts remain too similar, generation stops before image/voice rendering.
+
 ## Scriptural accuracy gate (fail-closed)
 
 Story creation is gated by a curated source dossier before any Groq generation tokens are spent. The current registry includes:
