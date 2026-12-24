@@ -52,19 +52,59 @@ Keep honorifics in narration appropriate and consistent. Use respectful referenc
 Avoid repetitive honorifics, awkward Hindi, unnatural word order, repeated hooks, and overly formal or machine-translated phrases.
 Do not add dialogue merely to fill scenes. If a dialogue's exact scriptural wording is unknown, mark is_scriptural_quote false.
 Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
+    messages = [
+        {"role": "system", "content": SYSTEM},
+        {"role": "user", "content": prompt},
+    ]
     result = groq_chat_completion(
         api_key=key,
         model=model,
         temperature=0.55,
-        messages=[
-            {"role": "system", "content": SYSTEM},
-            {"role": "user", "content": prompt},
-        ],
+        messages=messages,
     )
 
-    data = json.loads(result["choices"][0]["message"]["content"])
-    # Let the reviewer repair correctable structural issues (e.g. a missing scene),
-    # then enforce the exact schema before downstream rendering.
+    try:
+        data = json.loads(result["choices"][0]["message"]["content"])
+    except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+        raise RuntimeError("Groq story generation returned invalid JSON") from exc
+
+    # Groq can occasionally ignore the requested scene count. Retry the draft
+    # once with an explicit repair instruction before invoking the editor.
+    scenes = data.get("scenes") if isinstance(data, dict) else None
+    if not isinstance(scenes, list) or len(scenes) != scene_count:
+        actual = len(scenes) if isinstance(scenes, list) else "missing"
+        repair_prompt = f"""The previous response contained {actual} scenes, but exactly
+{scene_count} scenes are mandatory. Regenerate the complete story JSON with exactly
+{scene_count} scenes numbered 1 through {scene_count}. Do not return a partial story.
+If the previous draft had fewer scenes, divide the existing episode into distinct
+chronological beats; do not invent new events, characters, dialogue, obstacles or facts.
+Every scene must have all fields from the original schema. Keep the same topic and
+cultural accuracy constraints. Return JSON only.
+
+Previous draft:
+{json.dumps(data, ensure_ascii=False)}"""
+        result = groq_chat_completion(
+            api_key=key,
+            model=model,
+            temperature=0.35,
+            messages=[
+                {"role": "system", "content": SYSTEM},
+                {"role": "user", "content": repair_prompt},
+            ],
+        )
+        try:
+            data = json.loads(result["choices"][0]["message"]["content"])
+        except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
+            raise RuntimeError("Groq scene-count repair returned invalid JSON") from exc
+        scenes = data.get("scenes") if isinstance(data, dict) else None
+        if not isinstance(scenes, list) or len(scenes) != scene_count:
+            actual = len(scenes) if isinstance(scenes, list) else "missing"
+            raise ValueError(
+                f"Groq generated {actual} scenes after one repair attempt; "
+                f"expected exactly {scene_count}. Story review was not run."
+            )
+
+    # Only a correctly sized draft is sent to the editorial reviewer.
     reviewed = review_story(data, scene_count)
     validate_story(reviewed, scene_count)
     return reviewed
