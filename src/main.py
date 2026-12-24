@@ -1,6 +1,5 @@
 import argparse, json, os, shutil
 from pathlib import Path
-from dotenv import load_dotenv
 import yaml
 from src.story import generate_story
 from src.providers import fal_generate_image, sarvam_tts
@@ -9,7 +8,6 @@ from src.budget import Budget
 
 ROOT=Path(__file__).resolve().parents[1]
 def main():
-    load_dotenv()
     p=argparse.ArgumentParser()
     p.add_argument("--topic",required=True)
     p.add_argument("--output",default="output/mytho-merits-short.mp4")
