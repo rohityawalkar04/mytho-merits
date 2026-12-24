@@ -1,0 +1,66 @@
+name: Test Ollama Story Generation
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Choose a curated Krishna episode"
+        required: true
+        type: choice
+        options:
+          - "श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना"
+          - "श्रीकृष्ण और सुदामा की मित्रता"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ollama-story-test
+  cancel-in-progress: false
+
+jobs:
+  ollama-story-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LLM_PROVIDER: ollama
+      OLLAMA_HOST: http://127.0.0.1:11434
+      OLLAMA_MODEL: qwen2.5:7b
+      OLLAMA_NUM_PREDICT: "8192"
+      TOPIC: ${{ inputs.topic }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Ollama
+        run: |
+          curl -fsSL https://ollama.com/install.sh | sh
+          ollama serve > /tmp/ollama.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:11434/api/tags >/dev/null; then
+              break
+            fi
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:11434/api/tags >/dev/null || {
+            cat /tmp/ollama.log
+            exit 1
+          }
+      - name: Pull Qwen 2.5 7B model
+        run: ollama pull "$OLLAMA_MODEL"
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Run local unit tests
+        run: pytest -q
+      - name: Generate and validate story with Ollama only
+        run: python scripts/test_ollama.py --topic "$TOPIC"
+      - name: Upload Ollama story and validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ollama-story-test
+          path: output/ollama-test/
+          if-no-files-found: warn
+          retention-days: 7
