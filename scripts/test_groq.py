@@ -2,6 +2,10 @@ import argparse
 import json
 import os
 from pathlib import Path
+import sys
+
+# Make the repository root importable when this file is run as a script.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.story import generate_story
 
