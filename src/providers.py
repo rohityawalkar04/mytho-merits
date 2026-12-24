@@ -1,15 +1,19 @@
 import os, time, requests
 from pathlib import Path
+import fal_client
 
 FAL_QUEUE="https://queue.fal.run"
 
 def _fal_headers():
     return {"Authorization":f"Key {os.environ['FAL_KEY']}","Content-Type":"application/json"}
 
+def upload_reference(path: Path) -> str:
+    # fal-client uploads the local reference to fal's temporary storage.
+    return fal_client.upload_file(str(path))
+
 def fal_generate_image(prompt: str, out_path: Path, seed: int, reference_url: str|None=None):
     model=os.getenv("FAL_IMAGE_MODEL","fal-ai/flux-2/dev")
     payload={"prompt":prompt,"image_size":{"width":576,"height":1024},"num_images":1,"seed":seed,"output_format":"jpeg"}
-    # FLUX.2 reference conditioning: pass reference image URLs when available.
     if reference_url:
         payload["image_urls"]=[reference_url]
     start=requests.post(f"{FAL_QUEUE}/{model}",headers=_fal_headers(),json=payload,timeout=60)
@@ -31,7 +35,6 @@ def fal_generate_image(prompt: str, out_path: Path, seed: int, reference_url: st
     result.raise_for_status()
     images=result.json().get("images") or []
     if not images or not images[0].get("url"): raise RuntimeError("fal returned no image URL")
-    # Download immediately; fal result URLs may expire.
     img=requests.get(images[0]["url"],timeout=90)
     img.raise_for_status()
     out_path.parent.mkdir(parents=True,exist_ok=True)
