@@ -17,27 +17,34 @@ def main():
     parser.add_argument("--output", default="output/groq-test")
     args = parser.parse_args()
 
-    if not os.getenv("GROQ_API_KEY"):
-        raise SystemExit("GROQ_API_KEY is missing.")
-
-    story = generate_story(args.topic, args.scenes)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "story.json").write_text(
-        json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
-    narration = build_narration(story)
-    (out / "narration.txt").write_text(narration, encoding="utf-8")
+    try:
+        if not os.getenv("GROQ_API_KEY"):
+            raise RuntimeError("GROQ_API_KEY is missing.")
 
-    print("GROQ_TEST=PASS")
-    print(f"Title: {story['title']}")
-    print(f"Topic: {args.topic}")
-    print(f"Scenes: {len(story['scenes'])}")
-    print(f"Hook options: {len(story['hook_options'])}")
-    print(f"Characters: {len(story['character_bible'])}")
-    print(f"Narration characters: {len(narration)}")
-    print(f"Saved: {out / 'story.json'}")
-    print(f"Saved: {out / 'narration.txt'}")
+        story = generate_story(args.topic, args.scenes)
+        (out / "story.json").write_text(
+            json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        narration = build_narration(story)
+        (out / "narration.txt").write_text(narration, encoding="utf-8")
+
+        print("GROQ_TEST=PASS")
+        print(f"Title: {story['title']}")
+        print(f"Topic: {args.topic}")
+        print(f"Scenes: {len(story['scenes'])}")
+        print(f"Hook options: {len(story['hook_options'])}")
+        print(f"Characters: {len(story['character_bible'])}")
+        print(f"Narration characters: {len(narration)}")
+        print(f"Saved: {out / 'story.json'}")
+        print(f"Saved: {out / 'narration.txt'}")
+    except Exception as exc:
+        # Keep a diagnostic artifact even when generation or review fails.
+        (out / "error.txt").write_text(
+            f"{type(exc).__name__}: {exc}\n", encoding="utf-8"
+        )
+        raise
 
 
 if __name__ == "__main__":
