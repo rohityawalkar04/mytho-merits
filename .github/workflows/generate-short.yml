@@ -31,7 +31,8 @@ jobs:
       MAX_BUDGET_INR: ${{ inputs.max_budget_inr }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
       FAL_IMAGE_MODEL: ${{ vars.FAL_IMAGE_MODEL || 'fal-ai/flux-2/dev' }}
-      SARVAM_TTS_MODEL: ${{ vars.SARVAM_TTS_MODEL || 'bulbul:v2' }}
+      SARVAM_TTS_MODEL: ${{ vars.SARVAM_TTS_MODEL || 'bulbul:v4-flash' }}
+      SARVAM_SPEAKER: ${{ vars.SARVAM_SPEAKER || 'ishita_hi_devotional' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,7 +50,7 @@ jobs:
       - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg fonts-noto-core
       - name: Install Python dependencies
         run: pip install -r requirements.txt
       - name: Run unit tests
