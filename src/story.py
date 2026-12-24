@@ -19,6 +19,26 @@ Keep one consistent visual identity per named character. Describe each character
 """
 
 
+def ensure_story_title(data: dict, topic: str) -> dict:
+    """Provide a truthful topic-based title if the model omitted one."""
+    if not isinstance(data, dict):
+        raise ValueError("Groq story draft must be a JSON object")
+    title = data.get("title")
+    if not isinstance(title, str) or not title.strip():
+        if not isinstance(topic, str) or not topic.strip():
+            raise ValueError("Cannot derive a safe title: topic is empty")
+        data["title"] = topic.strip()
+        warnings = data.setdefault("review_warnings", [])
+        if not isinstance(warnings, list):
+            warnings = [str(warnings)]
+            data["review_warnings"] = warnings
+        warnings.append(
+            "Initial Groq draft omitted 'title'; the supplied topic was used as a "
+            "descriptive title. Human review required."
+        )
+    return data
+
+
 def generate_story(topic: str, scene_count: int = 10) -> dict:
     key = os.environ["GROQ_API_KEY"]
     model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
@@ -91,6 +111,10 @@ Previous draft:
                 f"Groq generated {actual} scenes after one repair attempt; "
                 f"expected exactly {scene_count}. Story review was not run."
             )
+
+    # Repair the one metadata field that can be safely derived from the user's topic.
+    # Do this before review so the editor can preserve it if it omits the field.
+    data = ensure_story_title(data, topic)
 
     # Only a correctly sized draft is sent to the editorial reviewer.
     reviewed = review_story(data, scene_count)
