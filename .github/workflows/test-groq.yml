@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "src/story.py"
+      - "src/groq_client.py"
       - "src/hindi_story_reviewer.py"
       - "src/relationship_engine.py"
       - "src/story_validator.py"
