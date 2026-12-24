@@ -83,3 +83,48 @@ def test_preserve_scene_count_keeps_valid_review_scenes():
     result = preserve_scene_count(original, reviewed, 2)
     assert result["scenes"][0]["narration"] == "सुधरा"
     assert "review_warnings" not in result
+
+
+def test_parse_json_response_extracts_object_after_prose():
+    from src.groq_client import parse_json_response
+
+    result = {"choices": [{
+        "message": {"content": "Here is the result: {\"title\":\"परीक्षा\"}"},
+        "finish_reason": "stop"
+    }]}
+    assert parse_json_response(result, "test") == {"title": "परीक्षा"}
+
+
+def test_parse_json_response_reports_truncated_output():
+    from src.groq_client import parse_json_response
+
+    result = {"choices": [{
+        "message": {"content": "{\"title\":\"अधूरा\""},
+        "finish_reason": "length"
+    }]}
+    with pytest.raises(RuntimeError, match="finish_reason='length'"):
+        parse_json_response(result, "test")
+
+
+def test_groq_client_does_not_use_provider_json_mode(monkeypatch):
+    from src import groq_client
+
+    class Response:
+        status_code = 200
+        ok = True
+        def json(self):
+            return {"choices": []}
+
+    captured = {}
+    def fake_post(url, headers, json, timeout):
+        captured.update(json)
+        return Response()
+
+    monkeypatch.setattr(groq_client.requests, "post", fake_post)
+    groq_client.groq_chat_completion(
+        api_key="test-key", model="openai/gpt-oss-120b",
+        messages=[{"role": "user", "content": "Return JSON only"}],
+        temperature=0.2,
+    )
+    assert "response_format" not in captured
+    assert captured["model"] == "openai/gpt-oss-120b"
