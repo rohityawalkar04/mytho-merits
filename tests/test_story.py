@@ -187,3 +187,32 @@ def test_groq_json_completion_fails_after_bounded_retries(monkeypatch):
             messages=[{"role": "user", "content": "Return JSON"}],
             temperature=0.2, stage="unit test",
         )
+
+
+def test_preserve_scene_count_restores_required_scene_fields():
+    from src.hindi_story_reviewer import preserve_scene_count
+
+    source_scene = {
+        "n": 1, "narration": "मूल वर्णन", "visual": "मूल दृश्य",
+        "motion": "कैमरा आगे बढ़े", "characters": ["हनुमान"], "dialogue": [],
+    }
+    original = {
+        "title": "मूल", "source_note": "परंपरा",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "1"}, {"text": "2"}, {"text": "3"}],
+        "selected_hook": "मूल हुक", "scenes": [source_scene],
+        "closing_line": "मूल समापन",
+    }
+    reviewed = {
+        "title": "संपादित", "source_note": "परंपरा",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "a"}, {"text": "b"}, {"text": "c"}],
+        "selected_hook": "नया हुक",
+        "scenes": [{"n": 1, "narration": "सुधरा वर्णन", "dialogue": []}],
+        "closing_line": "नया समापन",
+    }
+    result = preserve_scene_count(original, reviewed, 1)
+    assert result["scenes"][0]["narration"] == "सुधरा वर्णन"
+    assert result["scenes"][0]["visual"] == "मूल दृश्य"
+    assert result["scenes"][0]["motion"] == "कैमरा आगे बढ़े"
+    assert result["review_warnings"]
