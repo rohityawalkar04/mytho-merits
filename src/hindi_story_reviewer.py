@@ -4,7 +4,7 @@ This is a language/editorial review, not an authoritative scripture fact-check.
 """
 import json
 import os
-from src.groq_client import groq_chat_completion
+from src.groq_client import groq_chat_completion, parse_json_response
 
 from src.relationship_engine import relationship_guidance
 
@@ -83,8 +83,5 @@ STORY JSON:
             {"role": "user", "content": prompt},
         ],
     )
-    try:
-        reviewed = json.loads(result["choices"][0]["message"]["content"])
-    except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
-        raise RuntimeError("Groq review returned invalid JSON") from exc
+    reviewed = parse_json_response(result, "story review")
     return preserve_scene_count(story, reviewed, scene_count)
