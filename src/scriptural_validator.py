@@ -143,22 +143,45 @@ a verse number or source reference.
 STORY TO CHECK:
 {json.dumps(story, ensure_ascii=False)}
 """
-    result = groq_json_completion(
-        api_key=key, model=model, temperature=0.0,
-        messages=[{"role": "system", "content": system},
-                  {"role": "user", "content": prompt}],
-        stage="scriptural accuracy review",
-    )
-    verdict = str(result.get("verdict", "")).upper()
-    reviewed = result.get("story")
+    previous_rejection = None
+    result = None
+    for attempt in range(1, 3):
+        attempt_prompt = prompt
+        if previous_rejection is not None:
+            attempt_prompt += (
+                "\\n\\nAUTOMATIC REPAIR ATTEMPT 2: Your previous review rejected the story. "
+                "Correct every contradicted or unsupported claim using ONLY the source dossier. "
+                "Do not defend the rejected draft. If it cannot be corrected without inventing "
+                "facts, return REJECT.\\nPrevious findings:\\n"
+                + json.dumps(previous_rejection, ensure_ascii=False)
+            )
+        result = groq_json_completion(
+            api_key=key, model=model, temperature=0.0,
+            messages=[{"role": "system", "content": system},
+                      {"role": "user", "content": attempt_prompt}],
+            stage=f"scriptural accuracy review attempt {attempt}",
+        )
+        verdict = str(result.get("verdict", "")).upper()
+        reviewed = result.get("story")
+        if verdict == "PASS" and isinstance(reviewed, dict):
+            break
+        previous_rejection = {
+            "verdict": result.get("verdict"),
+            "claims_checked": result.get("claims_checked", []),
+            "corrections_made": result.get("corrections_made", []),
+            "story": result.get("story"),
+        }
+    verdict = str((result or {}).get("verdict", "")).upper()
+    reviewed = (result or {}).get("story")
     if verdict != "PASS" or not isinstance(reviewed, dict):
         raise ValueError(
             "SCRIPTURAL_ACCURACY_REJECTED: Independent source-grounded review "
-            f"returned {verdict or 'INVALID VERDICT'}. "
-            + json.dumps(result.get("claims_checked", []), ensure_ascii=False)[:3000]
+            "failed after 2 attempts. "
+            + json.dumps((result or {}).get("claims_checked", []), ensure_ascii=False)[:3000]
         )
     if len(reviewed.get("scenes", [])) != len(story.get("scenes", [])):
         raise ValueError("SCRIPTURAL_ACCURACY_REJECTED: reviewer changed scene count")
+    reviewed["source_note"] = dossier["tradition"] + "; passages: " + ", ".join(ref["passage"] for ref in dossier["references"])
     reviewed["scriptural_accuracy"] = {
         "status": "AI_SOURCE_GROUNDED_PASS",
         "tradition": dossier["tradition"],
