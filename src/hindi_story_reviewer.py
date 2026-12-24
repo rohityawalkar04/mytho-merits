@@ -87,4 +87,4 @@ STORY JSON:
         reviewed = json.loads(result["choices"][0]["message"]["content"])
     except (KeyError, IndexError, TypeError, json.JSONDecodeError) as exc:
         raise RuntimeError("Groq review returned invalid JSON") from exc
-    return reviewed
+    return preserve_scene_count(story, reviewed, scene_count)
