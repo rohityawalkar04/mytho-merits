@@ -266,3 +266,31 @@ def test_existing_title_is_not_overwritten():
     result = ensure_story_title(data, "विषय")
     assert result["title"] == "मॉडल का शीर्षक"
     assert "review_warnings" not in result
+
+
+
+def test_parse_json_response_does_not_extract_nested_character_from_top_level_array():
+    from src.groq_client import parse_json_response
+
+    result = {"choices": [{
+        "message": {"content": '[{"name":"हनुमान","visual":"वानर योद्धा"}]'},
+        "finish_reason": "stop"
+    }]}
+    with pytest.raises(RuntimeError, match="top-level JSON must be an object"):
+        parse_json_response(result, "story generation")
+
+
+def test_parse_json_response_preserves_complete_story_object_with_nested_objects():
+    from src.groq_client import parse_json_response
+
+    story = {
+        "title": "संजीवनी बूटी",
+        "character_bible": [{"name": "हनुमान", "visual_lock": "वानर योद्धा"}],
+        "scenes": [{"n": 1, "visual": "पर्वत"}],
+    }
+    content = "यह रहा JSON:\\n" + __import__("json").dumps(story, ensure_ascii=False)
+    result = {"choices": [{
+        "message": {"content": content},
+        "finish_reason": "stop"
+    }]}
+    assert parse_json_response(result, "story generation") == story
