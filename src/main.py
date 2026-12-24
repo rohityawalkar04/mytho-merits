@@ -21,7 +21,7 @@ def main():
     cap=float(os.getenv("MAX_BUDGET_INR",cfg["budget"]["max_inr"]))
     if cap>20: raise ValueError("MAX_BUDGET_INR cannot exceed ₹20")
     budget=Budget(cap)
-    history_path=ROOT/"output"/"story-history.json"
+    history_path=ROOT/".cache"/"story-history.json"
     history=load_history(history_path)
     category=args.category or "custom"
     topic=args.topic
