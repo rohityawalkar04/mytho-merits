@@ -11,25 +11,29 @@ import requests
 
 def groq_chat_completion(*, api_key: str, model: str, messages: list, temperature: float,
                          timeout: int = 90, max_attempts: int = 4) -> dict:
-    url = "https://api.groq.com/openai/v1/chat/completions"
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    # Do not use response_format=json_object here. Groq can reject otherwise
-    # valid prompts server-side with json_validate_failed before returning text.
-    # Both caller prompts explicitly request JSON; parse and validate it locally.
-    payload = {
-        "model": model,
-        "temperature": temperature,
-        "messages": messages,
-        # Groq's default completion budget is too small for a 10-scene JSON story.
-        # Leave headroom for GPT-OSS reasoning tokens as well as the JSON payload.
-        "max_completion_tokens": int(__import__("os").getenv("GROQ_MAX_COMPLETION_TOKENS", "16384")),
-        "reasoning_effort": __import__("os").getenv("GROQ_REASONING_EFFORT", "low"),
-    }
+    import os
+    use_ollama = os.getenv("LLM_PROVIDER", "groq").lower() == "ollama"
+    if use_ollama:
+        url = os.getenv("OLLAMA_HOST", "http://127.0.0.1:11434").rstrip("/") + "/api/chat"
+        headers = {"Content-Type": "application/json"}
+        payload = {
+            "model": model, "messages": messages, "stream": False, "format": "json",
+            "options": {"temperature": temperature,
+                        "num_predict": int(os.getenv("OLLAMA_NUM_PREDICT", "8192"))},
+        }
+    else:
+        url = "https://api.groq.com/openai/v1/chat/completions"
+        headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
+        payload = {
+            "model": model, "temperature": temperature, "messages": messages,
+            "max_completion_tokens": int(os.getenv("GROQ_MAX_COMPLETION_TOKENS", "16384")),
+            "reasoning_effort": os.getenv("GROQ_REASONING_EFFORT", "low"),
+        }
 
     last_error = None
     for attempt in range(1, max_attempts + 1):
         try:
-            response = requests.post(url, headers=headers, json=payload, timeout=timeout)
+            response = requests.post(url, headers=headers, json=payload, timeout=900 if use_ollama else timeout)
         except requests.RequestException as exc:
             last_error = exc
             if attempt < max_attempts:
@@ -66,7 +70,12 @@ def groq_chat_completion(*, api_key: str, model: str, messages: list, temperatur
                 f"Groq API returned HTTP {response.status_code}"
                 f"{f' ({code})' if code else ''}: {detail}"
             )
-        return response.json()
+        body = response.json()
+        if use_ollama:
+            message = body.get("message", {})
+            return {"choices": [{"message": {"content": message.get("content", "")},
+                                 "finish_reason": "stop" if body.get("done") else "length"}]}
+        return body
 
     raise RuntimeError(f"Groq request failed: {last_error}")
 
