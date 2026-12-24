@@ -1,6 +1,6 @@
 import json
 import os
-import requests
+from src.groq_client import groq_chat_completion
 
 from src.relationship_engine import relationship_guidance
 from src.story_validator import validate_story
@@ -52,28 +52,17 @@ Keep honorifics in narration appropriate and consistent. Use respectful referenc
 Avoid repetitive honorifics, awkward Hindi, unnatural word order, repeated hooks, and overly formal or machine-translated phrases.
 Do not add dialogue merely to fill scenes. If a dialogue's exact scriptural wording is unknown, mark is_scriptural_quote false.
 Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
-    response = requests.post(
-        "https://api.groq.com/openai/v1/chat/completions",
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
-        json={
-            "model": model,
-            "temperature": 0.55,
-            "response_format": {"type": "json_object"},
-            "messages": [
-                {"role": "system", "content": SYSTEM},
-                {"role": "user", "content": prompt},
-            ],
-        },
-        timeout=90,
+    result = groq_chat_completion(
+        api_key=key,
+        model=model,
+        temperature=0.55,
+        messages=[
+            {"role": "system", "content": SYSTEM},
+            {"role": "user", "content": prompt},
+        ],
     )
-    if not response.ok:
-        try:
-            detail = response.json().get("error", {}).get("message", response.text)
-        except ValueError:
-            detail = response.text
-        raise RuntimeError(f"Groq API returned HTTP {response.status_code}: {detail}")
 
-    data = json.loads(response.json()["choices"][0]["message"]["content"])
+    data = json.loads(result["choices"][0]["message"]["content"])
     validate_story(data, scene_count)
 
     # Independent editorial pass using the same Groq provider; no additional API/service.
