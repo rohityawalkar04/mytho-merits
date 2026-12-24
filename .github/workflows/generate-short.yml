@@ -3,10 +3,36 @@ name: Generate Hindi Mythology Short
 on:
   workflow_dispatch:
     inputs:
-      topic:
-        description: "Story topic in Hindi or English"
+      category:
+        description: "Choose a mythology category (only source-reviewed categories can generate)"
         required: true
-        type: string
+        type: choice
+        options:
+          - ganesha
+          - mahadev
+          - krishna
+          - rama
+          - hanuman
+          - parvati
+          - durga
+          - lakshmi
+          - saraswati
+          - kartikeya
+          - vishnu
+          - narasimha
+          - surya
+          - krishna_bala
+          - shiva_parvati
+          - ramayana
+          - mahabharata
+          - bhagavad_gita
+          - shiva_purana
+          - vishnu_purana
+          - bhagavata_purana
+          - garuda_purana
+          - devi_bhagavata
+          - samudra_manthan
+          - devotees
       max_budget_inr:
         description: "Estimated spend ceiling (maximum 20)"
         required: true
@@ -29,7 +55,7 @@ jobs:
       SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
       GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       MAX_BUDGET_INR: ${{ inputs.max_budget_inr }}
-      TOPIC: ${{ inputs.topic }}
+      CATEGORY: ${{ inputs.category }}
       GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-120b' }}
       FAL_IMAGE_MODEL: ${{ vars.FAL_IMAGE_MODEL || 'fal-ai/flux-2' }}
       SARVAM_TTS_MODEL: ${{ vars.SARVAM_TTS_MODEL || 'bulbul:v4-flash' }}
@@ -49,6 +75,14 @@ jobs:
           if value <= 0 or value > 20:
               raise SystemExit("Budget must be greater than 0 and no more than ₹20.")
           PY
+      - name: Restore story history
+        uses: actions/cache@v4
+        with:
+          path: output/story-history.json
+          key: mytho-story-history-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            mytho-story-history-
+
       - name: Install FFmpeg
         run: |
           sudo apt-get update
@@ -63,7 +97,7 @@ jobs:
           test -n "$SARVAM_API_KEY" || (echo "::error::Missing SARVAM_API_KEY secret"; exit 1)
           test -n "$GROQ_API_KEY" || (echo "::error::Missing GROQ_API_KEY secret"; exit 1)
       - name: Generate reel
-        run: python -m src.main --topic "$TOPIC"
+        run: python -m src.main --category "$CATEGORY"
       - name: Upload MP4 and production report
         if: always()
         uses: actions/upload-artifact@v4
