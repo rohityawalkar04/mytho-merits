@@ -113,8 +113,11 @@ A claim absent from the dossier is UNSUPPORTED, not automatically true.
 Correct the story to match the source. Remove invented events, locations, objects,
 causes and dialogue. Do not invent replacement plot events.
 Do not present paraphrased or newly written dialogue as scripture quotation.
-Preserve the story JSON schema and scene count. If any essential claim cannot be
-reconciled, mark verdict REJECT. Return one JSON object only."""
+Preserve EVERY original story key. The nested story must include title, source_note,
+character_bible, hook_options (at least 3), selected_hook, scenes (same count), and
+closing_line. Every scene must retain n, duration, narration, dialogue, visual, motion,
+sfx, characters, and retention_beat. Do not omit hook_options or selected_hook.
+If any essential claim cannot be reconciled, mark verdict REJECT. Return one JSON object only."""
     prompt = f"""Topic: {topic}
 SOURCE DOSSIER (the only permitted factual authority):
 {json.dumps(dossier, ensure_ascii=False)}
@@ -163,10 +166,20 @@ STORY TO CHECK:
         )
         verdict = str(result.get("verdict", "")).upper()
         reviewed = result.get("story")
-        if verdict == "PASS" and isinstance(reviewed, dict):
+        required_fields = ("title", "source_note", "character_bible", "hook_options", "selected_hook", "scenes", "closing_line")
+        schema_ok = (
+            isinstance(reviewed, dict)
+            and all(field in reviewed for field in required_fields)
+            and isinstance(reviewed.get("hook_options"), list)
+            and len(reviewed.get("hook_options", [])) >= 3
+            and isinstance(reviewed.get("selected_hook"), str)
+            and len(reviewed.get("scenes", [])) == len(story.get("scenes", []))
+        )
+        if verdict == "PASS" and schema_ok:
             break
         previous_rejection = {
             "verdict": result.get("verdict"),
+            "schema_error": "Reviewer omitted or invalidated required story fields" if not schema_ok else None,
             "claims_checked": result.get("claims_checked", []),
             "corrections_made": result.get("corrections_made", []),
             "story": result.get("story"),
