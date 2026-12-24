@@ -28,6 +28,9 @@ def main():
     b=cfg["budget"]
     budget.reserve(b["llm_cost_inr"],"story generation")
     story=generate_story(args.topic,cfg["story"]["scene_count"])
+    # Guarantee that the chosen hook is actually spoken at the beginning.
+    if not story["scenes"][0]["narration"].strip().startswith(story["selected_hook"].strip()):
+        story["scenes"][0]["narration"]=story["selected_hook"].strip()+" "+story["scenes"][0]["narration"].strip()
     (work/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
     budget.reserve(b["image_cost_inr"]*(len(story["scenes"])+1),"character reference and scene images")
     bible="\n".join(f'{c["name"]}: {c["visual_lock"]}' for c in story["character_bible"])
@@ -39,7 +42,7 @@ def main():
     images=[]
     for scene in story["scenes"]:
         char_details=" ".join(c["visual_lock"] for c in story["character_bible"] if c["name"] in scene.get("characters",[]))
-        prompt=(f"{style}. Vertical 9:16 cinematic frame. Preserve the exact character identity from the supplied reference image. "
+        prompt=(f"{style}. Vertical 9:16 cinematic frame. Preserve exact character identity from the supplied reference image. "
                 f"Character identity lock: {char_details}. Scene: {scene['visual']}. "
                 "Do not redesign faces, hairstyle, costume, ornaments or colors. High-end 3D CGI, expressive respectful depiction, no text, no watermark.")
         path=work/f"scene_{scene['n']:02d}.jpg"
@@ -47,10 +50,11 @@ def main():
         images.append(path)
     budget.reserve(b["tts_cost_inr"],"Hindi narration")
     narration=" ".join(s["narration"] for s in story["scenes"])+" "+story["closing_line"]
-    audio=work/"narration.audio"
+    audio=work/"narration.wav"
     sarvam_tts(narration,audio)
     output=ROOT/args.output
-    duration=render(images,audio,output,cfg["video"]["width"],cfg["video"]["height"],cfg["video"]["fps"])
+    duration=render(images,audio,output,story["scenes"],
+        cfg["video"]["width"],cfg["video"]["height"],cfg["video"]["fps"])
     (output.parent/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
     (output.parent/"budget-report.txt").write_text(budget.report()+"\nProvider billing may differ; this is an estimate.")
     print(f"Created {output} ({duration:.1f}s). {budget.report()}")
