@@ -207,11 +207,15 @@ STORY TO CHECK:
             and isinstance(reviewed.get("selected_hook"), str)
             and len(reviewed.get("scenes", [])) == len(story.get("scenes", []))
         )
-        if verdict == "PASS" and schema_ok:
+        audit_error = validate_claim_audit(
+            result.get("claims_checked"), len(story.get("scenes", []))
+        )
+        if verdict == "PASS" and schema_ok and not audit_error:
             break
         previous_rejection = {
             "verdict": result.get("verdict"),
             "schema_error": "Reviewer omitted or invalidated required story fields" if not schema_ok else None,
+            "audit_error": audit_error,
             "claims_checked": result.get("claims_checked", []),
             "corrections_made": result.get("corrections_made", []),
             "story": result.get("story"),
