@@ -21,7 +21,7 @@ on:
       - ".github/workflows/test-groq.yml"
 
 concurrency:
-  group: groq-story-generation-${{ github.workflow }}
+  group: groq-story-generation-v2-${{ github.workflow }}
   cancel-in-progress: true
 
 permissions:
