@@ -20,6 +20,10 @@ on:
       - "tests/test_story.py"
       - ".github/workflows/test-groq.yml"
 
+concurrency:
+  group: groq-story-generation-${{ github.workflow }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
