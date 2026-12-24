@@ -93,3 +93,40 @@ def parse_json_response(result: dict, stage: str) -> dict:
         f"Groq {stage} did not return a complete JSON object "
         f"(finish_reason={finish_reason!r}, content_preview={preview!r})"
     )
+
+
+def groq_json_completion(*, api_key: str, model: str, messages: list,
+                         temperature: float, stage: str, max_json_attempts: int = 2) -> dict:
+    """Call Groq and retry once if the model returns malformed/incomplete JSON."""
+    current_messages = list(messages)
+    last_error = None
+    for attempt in range(1, max_json_attempts + 1):
+        result = groq_chat_completion(
+            api_key=api_key, model=model, messages=current_messages,
+            temperature=temperature,
+        )
+        try:
+            return parse_json_response(result, stage)
+        except RuntimeError as exc:
+            last_error = exc
+            if attempt == max_json_attempts:
+                break
+            content = ""
+            try:
+                content = result["choices"][0]["message"].get("content") or ""
+            except (KeyError, IndexError, TypeError):
+                pass
+            current_messages = list(messages) + [{
+                "role": "user",
+                "content": (
+                    f"Your previous {stage} response was empty, incomplete, or invalid JSON. "
+                    "Return exactly one complete JSON object only. Do not include Markdown, "
+                    "commentary, or any text before or after the JSON. Preserve every required "
+                    "top-level key and all requested array items. Correct the previous response "
+                    "rather than changing the task.\\nPrevious response (may be truncated):\\n"
+                    + content[:12000]
+                ),
+            }]
+    raise RuntimeError(
+        f"Groq {stage} failed to produce valid JSON after {max_json_attempts} attempts: {last_error}"
+    ) from last_error
