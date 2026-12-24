@@ -33,6 +33,7 @@ Optional repository variables:
 - `SARVAM_TTS_MODEL` (default: `bulbul:v4-flash`)
 - `SARVAM_SPEAKER` (default: `nachiket_hi_devotional`)
 - `SARVAM_SPEECH_SAMPLE_RATE` (default: `24000`)
+- `SARVAM_SPEECH_SAMPLE_RATE` (default: `24000`)
 
 The workflow is manual-only. It will fail safely if secrets are missing. It will not run automatically on push and no paid generation is triggered by adding these files.
 
@@ -45,12 +46,8 @@ The workflow is manual-only. It will fail safely if secrets are missing. It will
 ## Budget safety
 The app estimates each provider call before starting and stops when the configured estimate would exceed ₹20. Current estimates are placeholders based on previous test assumptions: ₹1.40 per scene image, ₹2 for narration and ₹0.10 for LLM. At 10 scenes, this totals an estimated ₹16.10. Provider billing can differ; this is an estimated-spend guard, not a guaranteed invoice cap. No automatic retries or AI video generation are enabled.
 
-## Local development
-Python 3.11+, FFmpeg and the requirements in `requirements.txt` are needed.
-```bash
-pip install -r requirements.txt
-python -m src.main --topic "अभिमन्यु चक्रव्यूह में कैसे फँसे?"
-```
+## Credentials
+Provider credentials are supplied to GitHub Actions only through repository Actions secrets. The repository does not require a committed `.env` file or `.env.example`. For local development, export the required environment variables in your shell without committing them.
 
 ## First-run validation needed
 - Confirm the selected fal image model is enabled for the account and validate generated image quality.
