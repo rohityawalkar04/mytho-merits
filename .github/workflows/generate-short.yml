@@ -1,0 +1,72 @@
+name: Generate Hindi Mythology Short
+
+on:
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Story topic in Hindi or English"
+        required: true
+        type: string
+      max_budget_inr:
+        description: "Estimated spend ceiling (maximum 20)"
+        required: true
+        default: "20"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mytho-merits-generation
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      FAL_KEY: ${{ secrets.FAL_KEY }}
+      SARVAM_API_KEY: ${{ secrets.SARVAM_API_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+      MAX_BUDGET_INR: ${{ inputs.max_budget_inr }}
+      GROQ_MODEL: ${{ vars.GROQ_MODEL || 'llama-3.3-70b-versatile' }}
+      FAL_IMAGE_MODEL: ${{ vars.FAL_IMAGE_MODEL || 'fal-ai/flux-2/dev' }}
+      SARVAM_TTS_MODEL: ${{ vars.SARVAM_TTS_MODEL || 'bulbul:v2' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Validate budget input
+        run: |
+          python - <<'PY'
+          import os
+          value=float(os.environ["MAX_BUDGET_INR"])
+          if value <= 0 or value > 20:
+              raise SystemExit("Budget must be greater than 0 and no more than ₹20.")
+          PY
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+      - name: Validate secrets
+        run: |
+          test -n "$FAL_KEY" || (echo "::error::Missing FAL_KEY secret"; exit 1)
+          test -n "$SARVAM_API_KEY" || (echo "::error::Missing SARVAM_API_KEY secret"; exit 1)
+          test -n "$GROQ_API_KEY" || (echo "::error::Missing GROQ_API_KEY secret"; exit 1)
+      - name: Generate reel
+        run: python -m src.main --topic "${{ inputs.topic }}"
+      - name: Upload MP4 and production report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mytho-merits-short
+          path: |
+            output/*.mp4
+            output/*.json
+            output/*.txt
+          if-no-files-found: warn
+          retention-days: 7
