@@ -216,3 +216,34 @@ def test_preserve_scene_count_restores_required_scene_fields():
     assert result["scenes"][0]["visual"] == "मूल दृश्य"
     assert result["scenes"][0]["motion"] == "कैमरा आगे बढ़े"
     assert result["review_warnings"]
+
+
+def test_missing_source_note_gets_explicit_unverified_placeholder():
+    from src.hindi_story_reviewer import preserve_scene_count
+
+    original = {
+        "title": "मूल",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "1"}, {"text": "2"}, {"text": "3"}],
+        "selected_hook": "मूल हुक",
+        "scenes": [{
+            "n": 1, "narration": "मूल वर्णन", "visual": "मूल दृश्य",
+            "motion": "कैमरा आगे बढ़े", "characters": ["हनुमान"], "dialogue": [],
+        }],
+        "closing_line": "मूल समापन",
+    }
+    reviewed = {
+        "title": "संपादित",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "a"}, {"text": "b"}, {"text": "c"}],
+        "selected_hook": "नया हुक",
+        "scenes": [{
+            "n": 1, "narration": "सुधरा वर्णन", "visual": "सुधरा दृश्य",
+            "motion": "कैमरा आगे बढ़े", "characters": ["हनुमान"], "dialogue": [],
+        }],
+        "closing_line": "नया समापन",
+    }
+    result = preserve_scene_count(original, reviewed, 1)
+    assert "स्रोत-परंपरा" in result["source_note"]
+    assert any("Human source verification is mandatory" in warning
+               for warning in result["review_warnings"])
