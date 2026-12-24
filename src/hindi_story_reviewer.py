@@ -4,7 +4,7 @@ This is a language/editorial review, not an authoritative scripture fact-check.
 """
 import json
 import os
-from src.groq_client import groq_chat_completion, parse_json_response
+from src.groq_client import groq_json_completion
 
 from src.relationship_engine import relationship_guidance
 
@@ -74,14 +74,12 @@ Return the corrected story JSON only. If a historical/scriptural detail cannot b
 STORY JSON:
 {json.dumps(story, ensure_ascii=False)}
 """
-    result = groq_chat_completion(
-        api_key=key,
-        model=model,
-        temperature=0.2,
+    reviewed = groq_json_completion(
+        api_key=key, model=model, temperature=0.2,
         messages=[
             {"role": "system", "content": REVIEW_SYSTEM},
             {"role": "user", "content": prompt},
         ],
+        stage="story review",
     )
-    reviewed = parse_json_response(result, "story review")
     return preserve_scene_count(story, reviewed, scene_count)
