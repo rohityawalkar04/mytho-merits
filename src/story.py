@@ -81,36 +81,48 @@ Schema guidance: {json.dumps(schema, ensure_ascii=False)}"""
         messages=messages, stage="story generation",
     )
 
-    # Groq can occasionally ignore the requested scene count. Retry the draft
-    # once with an explicit repair instruction before invoking the editor.
-    scenes = data.get("scenes") if isinstance(data, dict) else None
-    if not isinstance(scenes, list) or len(scenes) != scene_count:
-        actual = len(scenes) if isinstance(scenes, list) else "missing"
-        repair_prompt = f"""The previous response contained {actual} scenes, but exactly
-{scene_count} scenes are mandatory. Regenerate the complete story JSON with exactly
-{scene_count} scenes numbered 1 through {scene_count}. Do not return a partial story.
-If the previous draft had fewer scenes, divide the existing episode into distinct
-chronological beats; do not invent new events, characters, dialogue, obstacles or facts.
-Every scene must have all fields from the original schema. Keep the same topic and
-cultural accuracy constraints. Return JSON only.
+    # Models sometimes return a valid JSON object but omit the scenes array or
+    # return the wrong number of scenes. JSON parsing alone cannot detect that.
+    # Run bounded semantic repair attempts and validate the actual structure.
+    for repair_attempt in range(1, 4):
+        scenes = data.get("scenes") if isinstance(data, dict) else None
+        if isinstance(scenes, list) and len(scenes) == scene_count:
+            break
 
-Previous draft:
+        actual = len(scenes) if isinstance(scenes, list) else "missing"
+        returned_keys = sorted(data.keys()) if isinstance(data, dict) else []
+        repair_prompt = f"""The previous response is a valid JSON object but is not a valid story.
+It contains {actual} scenes; exactly {scene_count} scenes are required.
+Its top-level keys are: {returned_keys}.
+Return a complete corrected JSON object with ALL required top-level keys:
+title, source_note, character_bible, hook_options, selected_hook, scenes, closing_line.
+The scenes value MUST be an array containing exactly {scene_count} scene objects numbered
+1 through {scene_count}. Every scene must contain n, duration, narration, dialogue,
+visual, motion, sfx, characters, retention_beat.
+Do not return an explanation, a partial object, or an object without scenes.
+Do not invent new plot events, characters, obstacles, quotations or facts. Split the
+existing episode into chronological visual beats when needed. Keep Hindi natural and
+the source uncertainty explicit. Return JSON only.
+
+Previous response:
 {json.dumps(data, ensure_ascii=False)}"""
         data = groq_json_completion(
-            api_key=key, model=model, temperature=0.35,
+            api_key=key, model=model, temperature=0.15,
             messages=[
                 {"role": "system", "content": SYSTEM},
                 {"role": "user", "content": repair_prompt},
             ],
-            stage="scene-count repair",
+            stage=f"scene-count repair attempt {repair_attempt}",
         )
-        scenes = data.get("scenes") if isinstance(data, dict) else None
-        if not isinstance(scenes, list) or len(scenes) != scene_count:
-            actual = len(scenes) if isinstance(scenes, list) else "missing"
-            raise ValueError(
-                f"Groq generated {actual} scenes after one repair attempt; "
-                f"expected exactly {scene_count}. Story review was not run."
-            )
+    scenes = data.get("scenes") if isinstance(data, dict) else None
+    if not isinstance(scenes, list) or len(scenes) != scene_count:
+        actual = len(scenes) if isinstance(scenes, list) else "missing"
+        returned_keys = sorted(data.keys()) if isinstance(data, dict) else []
+        raise ValueError(
+            f"Groq generated {actual} scenes after 3 semantic repair attempts; "
+            f"expected exactly {scene_count}. Returned top-level keys: {returned_keys}. "
+            "Story review was not run."
+        )
 
     # Repair the one metadata field that can be safely derived from the user's topic.
     # Do this before review so the editor can preserve it if it omits the field.
