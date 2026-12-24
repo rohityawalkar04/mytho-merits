@@ -23,6 +23,36 @@ Do not turn newly written dialogue into a scripture quotation. Preserve is_scrip
 """
 
 
+def preserve_scene_count(original: dict, reviewed: dict, scene_count: int) -> dict:
+    """Keep the source draft's scene structure if the editor changes its count.
+
+    This is an explicit safe fallback: it prevents missing/extra scenes from
+    reaching rendering. The warning is persisted in story.json for human review.
+    """
+    if not isinstance(reviewed, dict):
+        raise RuntimeError("Groq reviewer did not return a JSON object")
+    scenes = reviewed.get("scenes")
+    if not isinstance(scenes, list) or len(scenes) != scene_count:
+        original_scenes = original.get("scenes")
+        if not isinstance(original_scenes, list) or len(original_scenes) != scene_count:
+            actual = len(original_scenes) if isinstance(original_scenes, list) else "missing"
+            raise ValueError(
+                f"Draft has {actual} scenes; expected {scene_count}. "
+                "Cannot safely recover reviewer scene-count mismatch."
+            )
+        reviewed["scenes"] = original_scenes
+        warnings = reviewed.setdefault("review_warnings", [])
+        if not isinstance(warnings, list):
+            warnings = [str(warnings)]
+            reviewed["review_warnings"] = warnings
+        warnings.append(
+            "Reviewer changed scene count; original scene list restored. "
+            "Scene-level editorial corrections from the review may not be applied. "
+            "Human review required."
+        )
+    return reviewed
+
+
 def review_story(story: dict, scene_count: int) -> dict:
     key = os.environ["GROQ_API_KEY"]
     model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
