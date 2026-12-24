@@ -1,0 +1,33 @@
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  duration_seconds: 60
+  scenes: 10
+  target_scene_seconds: 6
+  image_width: 576
+  image_height: 1024
+  crf: 20
+  preset: medium
+budget:
+  max_inr: 20
+  target_inr: 18
+  usd_inr: 93
+  # Conservative placeholders; update after provider invoice validation.
+  image_cost_inr: 1.40
+  tts_cost_inr: 2.00
+  llm_cost_inr: 0.10
+  retry_reserve_inr: 2.00
+  max_image_attempts: 1
+  max_tts_attempts: 1
+story:
+  language: Hindi
+  scene_count: 10
+  hook_seconds: 3
+  hook_variants: 3
+  retention_interval_seconds: 7
+visual:
+  style: "cinematic hyper-detailed 3D CGI, richly textured, expressive faces, volumetric lighting"
+  aspect_ratio: "9:16"
+  consistency_mode: "reference-assisted"
+  use_character_reference: true
