@@ -16,6 +16,16 @@ Hindi Hindu-mythology Shorts generator. Creates a vertical MP4 for manual downlo
 - The repository is Python-based, so it calls Sarvam's REST TTS endpoint and saves WAV audio for the existing FFmpeg render pipeline. This uses the same model, speaker, and sample-rate settings as the Node streaming example; it does not require adding the Node SDK or changing the project to JavaScript.
 - The speaker ID is taken from the Sarvam code example supplied for this project. The first paid run must still verify that the ID is enabled for the account and supported by the selected model.
 
+## Scriptural accuracy gate (fail-closed)
+
+Story creation is gated by a curated source dossier before any Groq generation tokens are spent. The current registry includes:
+- Sudama and Krishna: Bhagavata Purana, Canto 10, chapters 10.80–10.81.
+- Govardhana lifting: Bhagavata Purana, Canto 10, chapter 10.25.
+
+After Groq drafts and the Hindi editor reviews a story, a separate Groq review pass checks scene claims against the selected dossier. It can automatically repair a rejected draft once; if the second check does not pass, the workflow stops before Fal images or Sarvam voice generation. The output JSON records the tradition, passage references, claims checked, corrections and the AI-review limitation.
+
+**Important limitation:** this is an AI-assisted comparison against curated source notes, not a scholarly certification or a guarantee against every interpretive difference. Topics without a reviewed dossier are deliberately blocked. Add a new topic only after its primary-text passages and factual anchors have been checked and added to `src/scriptural_validator.py`. Newly written dialogue is not treated as a verbatim scripture quotation.
+
 ## Character consistency: honest limitation
 The pipeline creates a detailed character bible for each story and repeats the exact facial, hair, costume, jewelry, body-proportion and color descriptions in every scene prompt. It also uses a controlled seed family and consistent visual direction.
 
