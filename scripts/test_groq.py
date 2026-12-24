@@ -12,7 +12,7 @@ from src.story_validator import build_narration
 
 def main():
     parser = argparse.ArgumentParser(description="Groq-only Hindi mythology story test")
-    parser.add_argument("--topic", default="हनुमान जी और संजीवनी बूटी")
+    parser.add_argument("--topic", default="श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना")
     parser.add_argument("--scenes", type=int, default=10)
     parser.add_argument("--output", default="output/groq-test")
     args = parser.parse_args()
