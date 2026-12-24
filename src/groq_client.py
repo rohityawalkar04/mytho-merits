@@ -68,7 +68,7 @@ def groq_chat_completion(*, api_key: str, model: str, messages: list, temperatur
 
 
 def parse_json_response(result: dict, stage: str) -> dict:
-    """Extract the first complete JSON object from a model response."""
+    """Parse the top-level JSON value; never mistake a nested object for the response."""
     try:
         choice = result["choices"][0]
         message = choice["message"]
@@ -77,22 +77,42 @@ def parse_json_response(result: dict, stage: str) -> dict:
     except (KeyError, IndexError, TypeError) as exc:
         raise RuntimeError(f"Groq {stage} response is missing choices/message content") from exc
 
-    decoder = json.JSONDecoder()
-    for index, char in enumerate(content):
-        if char != "{":
-            continue
-        try:
-            parsed, _ = decoder.raw_decode(content[index:])
-        except json.JSONDecodeError:
-            continue
-        if isinstance(parsed, dict):
-            return parsed
+    content = content.strip().lstrip("\ufeff")
+    # Accept a single fenced JSON response, but do not search inside arrays or
+    # nested objects: the story contract requires one top-level JSON object.
+    if content.startswith("```"):
+        lines = content.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        content = "\n".join(lines).strip()
 
-    preview = content[:240].replace("\n", " ")
-    raise RuntimeError(
-        f"Groq {stage} did not return a complete JSON object "
-        f"(finish_reason={finish_reason!r}, content_preview={preview!r})"
-    )
+    starts = [position for position in (content.find("{"), content.find("[")) if position >= 0]
+    if not starts:
+        preview = content[:240].replace("\n", " ")
+        raise RuntimeError(
+            f"Groq {stage} did not return JSON "
+            f"(finish_reason={finish_reason!r}, content_preview={preview!r})"
+        )
+
+    start = min(starts)
+    try:
+        parsed, _ = json.JSONDecoder().raw_decode(content[start:])
+    except json.JSONDecodeError as exc:
+        preview = content[:240].replace("\n", " ")
+        raise RuntimeError(
+            f"Groq {stage} returned malformed or incomplete top-level JSON "
+            f"(finish_reason={finish_reason!r}, content_preview={preview!r})"
+        ) from exc
+
+    if not isinstance(parsed, dict):
+        value_type = type(parsed).__name__
+        raise RuntimeError(
+            f"Groq {stage} top-level JSON must be an object, got {value_type} "
+            f"(finish_reason={finish_reason!r})"
+        )
+    return parsed
 
 
 def groq_json_completion(*, api_key: str, model: str, messages: list,
