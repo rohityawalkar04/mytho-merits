@@ -67,19 +67,40 @@ def test_unverified_dialogue_cannot_claim_scriptural_quote():
 def test_preserve_scene_count_restores_original_scenes_and_warns():
     from src.hindi_story_reviewer import preserve_scene_count
 
-    original = {"scenes": [{"n": 1}, {"n": 2}]}
+    original = {
+        "title": "मूल", "source_note": "परंपरा",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "1"}, {"text": "2"}, {"text": "3"}],
+        "selected_hook": "मूल हुक", "scenes": [{"n": 1}, {"n": 2}],
+        "closing_line": "मूल समापन",
+    }
     reviewed = {"scenes": [{"n": 1}], "title": "संपादित"}
     result = preserve_scene_count(original, reviewed, 2)
     assert result["scenes"] == original["scenes"]
     assert result["title"] == "संपादित"
     assert result["review_warnings"]
+    assert len(result["hook_options"]) == 3
+    assert result["selected_hook"] == "मूल हुक"
 
 
 def test_preserve_scene_count_keeps_valid_review_scenes():
     from src.hindi_story_reviewer import preserve_scene_count
 
-    original = {"scenes": [{"n": 1}, {"n": 2}]}
-    reviewed = {"scenes": [{"n": 1, "narration": "सुधरा"}, {"n": 2}]}
+    original = {
+        "title": "मूल", "source_note": "परंपरा",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "1"}, {"text": "2"}, {"text": "3"}],
+        "selected_hook": "मूल हुक", "scenes": [{"n": 1}, {"n": 2}],
+        "closing_line": "मूल समापन",
+    }
+    reviewed = {
+        "title": "संपादित", "source_note": "परंपरा",
+        "character_bible": [{"name": "हनुमान"}],
+        "hook_options": [{"text": "a"}, {"text": "b"}, {"text": "c"}],
+        "selected_hook": "नया हुक",
+        "scenes": [{"n": 1, "narration": "सुधरा"}, {"n": 2}],
+        "closing_line": "नया समापन",
+    }
     result = preserve_scene_count(original, reviewed, 2)
     assert result["scenes"][0]["narration"] == "सुधरा"
     assert "review_warnings" not in result
