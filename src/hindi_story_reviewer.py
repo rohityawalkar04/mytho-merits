@@ -124,8 +124,8 @@ def preserve_scene_count(original: dict, reviewed: dict, scene_count: int) -> di
 
 
 def review_story(story: dict, scene_count: int) -> dict:
-    key = os.environ["GROQ_API_KEY"]
-    model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    key = os.getenv("GROQ_API_KEY", "ollama-local")
+    model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if os.getenv("LLM_PROVIDER", "groq").lower() == "ollama" else os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     prompt = f"""Review and correct this complete Hindi mythology Short.
 {relationship_guidance()}
 
