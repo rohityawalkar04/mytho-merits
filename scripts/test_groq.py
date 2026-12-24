@@ -4,10 +4,11 @@ import os
 from pathlib import Path
 import sys
 
-# Make the repository root importable when this file is run as a script.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.story import generate_story
+from src.story_validator import build_narration
+
 
 def main():
     parser = argparse.ArgumentParser(description="Groq-only Hindi mythology story test")
@@ -25,12 +26,8 @@ def main():
     (out / "story.json").write_text(
         json.dumps(story, ensure_ascii=False, indent=2), encoding="utf-8"
     )
-
-    narration = []
-    narration.append(story["selected_hook"])
-    narration.extend(scene["narration"] for scene in story["scenes"])
-    narration.append(story["closing_line"])
-    (out / "narration.txt").write_text("\n\n".join(narration), encoding="utf-8")
+    narration = build_narration(story)
+    (out / "narration.txt").write_text(narration, encoding="utf-8")
 
     print("GROQ_TEST=PASS")
     print(f"Title: {story['title']}")
@@ -38,9 +35,10 @@ def main():
     print(f"Scenes: {len(story['scenes'])}")
     print(f"Hook options: {len(story['hook_options'])}")
     print(f"Characters: {len(story['character_bible'])}")
-    print(f"Narration characters: {sum(len(x) for x in narration)}")
+    print(f"Narration characters: {len(narration)}")
     print(f"Saved: {out / 'story.json'}")
     print(f"Saved: {out / 'narration.txt'}")
+
 
 if __name__ == "__main__":
     main()
