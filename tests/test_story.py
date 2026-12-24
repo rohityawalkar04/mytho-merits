@@ -128,3 +128,41 @@ def test_groq_client_does_not_use_provider_json_mode(monkeypatch):
     )
     assert "response_format" not in captured
     assert captured["model"] == "openai/gpt-oss-120b"
+
+
+def test_groq_json_completion_retries_invalid_model_output(monkeypatch):
+    from src import groq_client
+
+    responses = iter([
+        {"choices": [{"message": {"content": "not json"}, "finish_reason": "stop"}]},
+        {"choices": [{"message": {"content": "{\"title\":\"सही\"}"}, "finish_reason": "stop"}]},
+    ])
+    calls = []
+    def fake_completion(**kwargs):
+        calls.append(kwargs["messages"])
+        return next(responses)
+
+    monkeypatch.setattr(groq_client, "groq_chat_completion", fake_completion)
+    parsed = groq_client.groq_json_completion(
+        api_key="test-key", model="test-model",
+        messages=[{"role": "user", "content": "Return JSON"}],
+        temperature=0.2, stage="unit test",
+    )
+    assert parsed == {"title": "सही"}
+    assert len(calls) == 2
+    assert "previous" in calls[1][-1]["content"].lower()
+
+
+def test_groq_json_completion_fails_after_bounded_retries(monkeypatch):
+    from src import groq_client
+
+    monkeypatch.setattr(
+        groq_client, "groq_chat_completion",
+        lambda **kwargs: {"choices": [{"message": {"content": "still not json"}}]},
+    )
+    with pytest.raises(RuntimeError, match="after 2 attempts"):
+        groq_client.groq_json_completion(
+            api_key="test-key", model="test-model",
+            messages=[{"role": "user", "content": "Return JSON"}],
+            temperature=0.2, stage="unit test",
+        )
