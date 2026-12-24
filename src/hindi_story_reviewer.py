@@ -50,6 +50,34 @@ def preserve_scene_count(original: dict, reviewed: dict, scene_count: int) -> di
             "Scene-level editorial corrections from the review may not be applied. "
             "Human review required."
         )
+    # The editor must not be allowed to drop required top-level story fields.
+    # Restore invalid/missing fields from the original draft and record exactly
+    # what was restored so the artifact remains inspectable.
+    required_fields = {
+        "title": lambda value: isinstance(value, str) and bool(value.strip()),
+        "source_note": lambda value: isinstance(value, str) and bool(value.strip()),
+        "character_bible": lambda value: isinstance(value, list) and bool(value),
+        "hook_options": lambda value: isinstance(value, list) and len(value) >= 3,
+        "selected_hook": lambda value: isinstance(value, str) and bool(value.strip()),
+        "closing_line": lambda value: isinstance(value, str) and bool(value.strip()),
+    }
+    warnings = reviewed.setdefault("review_warnings", [])
+    if not isinstance(warnings, list):
+        warnings = [str(warnings)]
+        reviewed["review_warnings"] = warnings
+    for field, is_valid in required_fields.items():
+        if not is_valid(reviewed.get(field)):
+            if field not in original or not is_valid(original.get(field)):
+                raise ValueError(
+                    f"Story draft is missing required top-level field '{field}'; "
+                    "cannot safely restore reviewer output."
+                )
+            reviewed[field] = original[field]
+            warnings.append(
+                f"Reviewer omitted or invalidated '{field}'; original draft value restored."
+            )
+    if not warnings:
+        reviewed.pop("review_warnings", None)
     return reviewed
 
 
