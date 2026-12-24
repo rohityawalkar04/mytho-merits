@@ -5,6 +5,7 @@ from src.groq_client import groq_json_completion
 from src.relationship_engine import relationship_guidance
 from src.story_validator import validate_story
 from src.hindi_story_reviewer import review_story
+from src.scriptural_validator import get_source_dossier, review_scriptural_accuracy
 
 
 SYSTEM = """You are a culturally careful Hindi storyteller adapting Hindu epic and puranic traditions.
@@ -40,6 +41,8 @@ def ensure_story_title(data: dict, topic: str) -> dict:
 
 
 def generate_story(topic: str, scene_count: int = 10) -> dict:
+    # Fail before spending any Groq tokens if no curated source dossier exists.
+    get_source_dossier(topic)
     key = os.environ["GROQ_API_KEY"]
     model = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     schema = {
@@ -130,5 +133,8 @@ Previous response:
 
     # Only a correctly sized draft is sent to the editorial reviewer.
     reviewed = review_story(data, scene_count)
+    # Final independent source-grounded check runs after editorial rewriting so
+    # any factual drift introduced by either model pass is caught before render.
+    reviewed = review_scriptural_accuracy(reviewed, topic)
     validate_story(reviewed, scene_count)
     return reviewed
