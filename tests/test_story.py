@@ -62,3 +62,24 @@ def test_unverified_dialogue_cannot_claim_scriptural_quote():
     data["scenes"][0]["dialogue"][0]["is_scriptural_quote"] = True
     with pytest.raises(ValueError, match="Unverified dialogue"):
         validate_story(data, 1)
+
+
+def test_preserve_scene_count_restores_original_scenes_and_warns():
+    from src.hindi_story_reviewer import preserve_scene_count
+
+    original = {"scenes": [{"n": 1}, {"n": 2}]}
+    reviewed = {"scenes": [{"n": 1}], "title": "संपादित"}
+    result = preserve_scene_count(original, reviewed, 2)
+    assert result["scenes"] == original["scenes"]
+    assert result["title"] == "संपादित"
+    assert result["review_warnings"]
+
+
+def test_preserve_scene_count_keeps_valid_review_scenes():
+    from src.hindi_story_reviewer import preserve_scene_count
+
+    original = {"scenes": [{"n": 1}, {"n": 2}]}
+    reviewed = {"scenes": [{"n": 1, "narration": "सुधरा"}, {"n": 2}]}
+    result = preserve_scene_count(original, reviewed, 2)
+    assert result["scenes"][0]["narration"] == "सुधरा"
+    assert "review_warnings" not in result
