@@ -149,10 +149,10 @@ STORY TO CHECK:
         attempt_prompt = prompt
         if previous_rejection is not None:
             attempt_prompt += (
-                "\\n\\nAUTOMATIC REPAIR ATTEMPT 2: Your previous review rejected the story. "
+                "\n\nAUTOMATIC REPAIR ATTEMPT 2: Your previous review rejected the story. "
                 "Correct every contradicted or unsupported claim using ONLY the source dossier. "
                 "Do not defend the rejected draft. If it cannot be corrected without inventing "
-                "facts, return REJECT.\\nPrevious findings:\\n"
+                "facts, return REJECT.\nPrevious findings:\n"
                 + json.dumps(previous_rejection, ensure_ascii=False)
             )
         result = groq_json_completion(
