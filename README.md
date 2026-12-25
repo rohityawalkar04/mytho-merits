@@ -6,7 +6,7 @@ Hindi Hindu-mythology Shorts generator. It creates a vertical MP4 for manual dow
 
 The selector includes all 25 requested categories: Ganesha, Mahadev, Krishna, Rama, Hanuman, Parvati, Durga, Lakshmi, Saraswati, Kartikeya, Vishnu, Narasimha, Surya, Krishna's childhood, Shiva–Parvati, Ramayana, Mahabharata, Bhagavad Gita, Shiva Purana, Vishnu Purana, Bhagavata Purana, Garuda Purana, Devi Bhagavata, Samudra Manthan and devotee stories.
 
-The source registry currently contains **53 source-anchored episode dossiers**, with at least two episode choices mapped to each category. Several episodes are intentionally shared across deity/epic categories when the source text supports that connection. The selector prefers an episode not previously used in that category; after all choices have been used, it chooses the least-used episode.
+The source registry currently contains **54 source-anchored episode dossiers**, with at least two episode choices mapped to each category. Several episodes are intentionally shared across deity/epic categories when the source text supports that connection. Hanuman's Sanjeevani episode follows Valmiki Ramayana Yuddha-kāṇḍa 6.101 and distinguishes the four named herbs from the popular shorthand 'Sanjeevani Booti'. The selector prefers an episode not previously used in that category; after all choices have been used, it chooses the least-used episode.
 
 Source registry:
 - `src/source_library.py` contains category mappings, episode dossiers, textual traditions, chapter/section references, factual anchors and prohibited embellishments.
