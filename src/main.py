@@ -21,7 +21,7 @@ def main():
     cap=float(os.getenv("MAX_BUDGET_INR",cfg["budget"]["max_inr"]))
     if cap>20: raise ValueError("MAX_BUDGET_INR cannot exceed ₹20")
     budget=Budget(cap)
-    history_path=ROOT/".cache"/"story-history.json"
+    history_path=ROOT/"data"/"story-history.json"
     history=load_history(history_path)
     category=args.category or "custom"
     topic=args.topic
@@ -40,14 +40,14 @@ def main():
     b=cfg["budget"]
     budget.reserve(b["llm_cost_inr"],"story generation")
     story=None
-    prior=[item.get("story") for item in history if item.get("category")==category and isinstance(item.get("story"),dict)]
+    prior=[item.get("story") for item in history if isinstance(item.get("story"),dict)]
     for generation_attempt in range(1,4):
         candidate=generate_story(topic,cfg["story"]["scene_count"],previous_stories=prior)
-        duplicate=find_duplicate(candidate, [item for item in history if item.get("category")==category])
+        duplicate=find_duplicate(candidate, history)
         if duplicate is None:
             story=candidate
             break
-        print(f"Near-duplicate story rejected (attempt {generation_attempt}/3; similarity={duplicate['similarity']}; previous={duplicate['title']}). Retrying with prior-story context.")
+        print(f"Near-duplicate story rejected (attempt {generation_attempt}/3; similarity={duplicate['similarity']}; previous={duplicate['title']} from category={duplicate.get('category')}). Retrying with prior-story context.")
         prior=prior+[candidate]
     if story is None:
         raise RuntimeError("UNIQUE_STORY_NOT_FOUND: Groq produced a duplicate/near-duplicate after 3 attempts; no story will be rendered.")
