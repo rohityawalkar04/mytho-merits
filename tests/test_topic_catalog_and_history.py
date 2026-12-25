@@ -112,3 +112,14 @@ def test_legacy_unvalidated_history_is_still_used_for_duplicate_detection():
         "scriptural_status": "LEGACY_UNVALIDATED",
     }]
     assert find_duplicate(story, history) is not None
+
+
+
+def test_repository_history_preserves_legacy_unvalidated_artifacts():
+    from pathlib import Path
+    repository_root = Path(__file__).resolve().parents[1]
+    history = load_history(repository_root / "data" / "story-history.json")
+    legacy = [item for item in history if item.get("legacy_status") == "LEGACY_UNVALIDATED_ARTIFACT"]
+    assert len(legacy) >= 2
+    assert all(item.get("scriptural_status") == "LEGACY_UNVALIDATED" for item in legacy)
+    assert all(not item.get("source_references") for item in legacy)
