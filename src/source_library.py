@@ -392,7 +392,7 @@ SOURCE_DOSSIERS = {
         ["Claiming Dhruva is a grown warrior when he begins his penance.",
          "Importing the Vishnu Purana's differing details into this Bhagavata version."]
     ),
-    "amabarisha": _dossier(
+    "ambarisha": _dossier(
         "राजा अंबरीष और दुर्वासा ऋषि",
         "Bhagavata Purana, Ninth Skandha, chapters 9.4–9.5",
         [_ref("Bhagavata Purana 9.4–9.5",
@@ -450,8 +450,8 @@ SOURCE_DOSSIERS = {
         "हनुमान जी और माता सीता की भेंट",
         "Valmiki Ramayana, Sundara-kāṇḍa, sargas 5.13–5.35",
         [_ref("Valmiki Ramayana, Sundara-kāṇḍa 5.13–5.35",
-              "https://sanskritdocuments.org/sites/valmikiramayan/sundara/",
-              "Hanuman searches Lanka, finds Sita in the Ashoka grove, approaches cautiously and identifies himself as Rama's messenger; the meeting and token exchange are narrated in this section.")],
+              "https://sanskritdocuments.org/sites/valmikiramayan/sundara/sarga35/sundararoman35.htm",
+              "Hanuman and Sita speak in the Ashoka grove; Sita asks Hanuman to establish his identity and recount Rama and Lakshmana's characteristics.")],
         ["Sita is in the Ashoka grove in Lanka.",
          "Hanuman establishes his identity as Rama's messenger."],
         ["Claiming Hanuman meets Sita in Ayodhya or Dvaraka."]
@@ -460,8 +460,8 @@ SOURCE_DOSSIERS = {
         "हनुमान जी द्वारा लंका दहन",
         "Valmiki Ramayana, Sundara-kāṇḍa, sargas 5.50–5.54",
         [_ref("Valmiki Ramayana, Sundara-kāṇḍa 5.50–5.54",
-              "https://sanskritdocuments.org/sites/valmikiramayan/sundara/",
-              "After the court encounter, Hanuman's tail is set alight; he uses the opportunity to set parts of Lanka ablaze and then returns toward the sea.")],
+              "https://sanskritdocuments.org/sites/valmikiramayan/sundara/sarga53/sundararoman53.htm",
+              "After the court encounter, Hanuman's tail is set alight; he is paraded through Lanka and then breaks free. Sarga 54 narrates the burning of Lanka.")],
         ["The burning follows Hanuman's capture and the punishment imposed on his tail.",
          "Hanuman returns to the sea after the burning."],
         ["Claiming Hanuman burns Lanka before meeting Sita."]
@@ -677,7 +677,7 @@ CATEGORY_EPISODES = {
     "garuda_purana": ["garuda_boon", "garuda_kashyapa"],
     "devi_bhagavata": ["satyavrata", "lakshmi_ganga_saraswati", "lakshmi_birth"],
     "samudra_manthan": ["neelkanth", "samudra_lakshmi", "samudra_mohini"],
-    "devotees": ["sudama", "dhruva", "prahlada", "gajendra", "amabarisha", "satyavrata"],
+    "devotees": ["sudama", "dhruva", "prahlada", "gajendra", "ambarisha", "satyavrata"],
 }
 
 
