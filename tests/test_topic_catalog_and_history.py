@@ -139,3 +139,19 @@ def test_compressed_legacy_narration_is_checked_for_duplicates():
         "scriptural_status": "LEGACY_UNVALIDATED",
     }]
     assert find_duplicate(story, history) is not None
+
+
+
+def test_repository_legacy_history_payloads_are_decodable():
+    import base64
+    import zlib
+    from pathlib import Path
+    repository_root = Path(__file__).resolve().parents[1]
+    history = load_history(repository_root / "data" / "story-history.json")
+    legacy = [item for item in history if item.get("legacy_status") == "LEGACY_UNVALIDATED_ARTIFACT"]
+    assert len(legacy) >= 5
+    for item in legacy:
+        narration = zlib.decompress(
+            base64.b64decode(item["legacy_narration_zlib_b64"], validate=True)
+        ).decode("utf-8")
+        assert len(narration) > 100
