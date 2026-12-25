@@ -70,9 +70,12 @@ SOURCE_DOSSIERS = {
         "श्रीकृष्ण और सुदामा की मित्रता",
         "Bhagavata Purana, Tenth Skandha, chapters 10.80–10.81",
         [
-            _ref("Bhagavata Purana 10.80–10.81",
-                 BHAGAVATA,
-                 "Sudama (also called Sridaman in this translation) visits Krishna in Dvaraka; his wife provides flattened rice as a humble gift; Krishna welcomes him warmly; the friends recall their teacher's household; Sudama returns home to find prosperity.")
+            _ref("Bhagavata Purana 10.80(b)",
+                 "https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128959.html",
+                 "Sudama (called Sridaman in this translation) visits Krishna in Dvaraka with four handfuls of flattened rice; Krishna welcomes and embraces him; they recall their student days."),
+            _ref("Bhagavata Purana 10.81",
+                 "https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128960.html",
+                 "The parched-rice gift is received by Krishna; the story continues through Sudama's return and the changed circumstances he discovers.")
         ],
         [
             "The gift is flattened rice, not cooked rice or a bag of gold.",
@@ -459,9 +462,14 @@ SOURCE_DOSSIERS = {
     "hanuman_lanka": _dossier(
         "हनुमान जी द्वारा लंका दहन",
         "Valmiki Ramayana, Sundara-kāṇḍa, sargas 5.50–5.54",
-        [_ref("Valmiki Ramayana, Sundara-kāṇḍa 5.50–5.54",
-              "https://sanskritdocuments.org/sites/valmikiramayan/sundara/sarga53/sundararoman53.htm",
-              "After the court encounter, Hanuman's tail is set alight; he is paraded through Lanka and then breaks free. Sarga 54 narrates the burning of Lanka.")],
+        [
+            _ref("Valmiki Ramayana, Sundara-kāṇḍa 5.53",
+                 "https://sanskritdocuments.org/sites/valmikiramayan/sundara/sarga53/sundararoman53.htm",
+                 "Hanuman's tail is set alight; he is paraded through Lanka and then breaks free."),
+            _ref("Valmiki Ramayana, Sundara-kāṇḍa 5.54",
+                 "https://sanskritdocuments.org/sites/valmikiramayan/sundara/sarga54/sundararoman54.htm",
+                 "Hanuman uses the burning tail to set Lanka ablaze, while the text notes Vibhishana's residence is spared.")
+        ],
         ["The burning follows Hanuman's capture and the punishment imposed on his tail.",
          "Hanuman returns to the sea after the burning."],
         ["Claiming Hanuman burns Lanka before meeting Sita."]
