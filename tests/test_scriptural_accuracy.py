@@ -23,7 +23,7 @@ def test_unknown_topic_fails_closed_before_generation():
 
 
 def test_every_registered_episode_has_references_and_guardrails():
-    assert len(SOURCE_DOSSIERS) == 53
+    assert len(SOURCE_DOSSIERS) == 54
     for episode_id, dossier in SOURCE_DOSSIERS.items():
         assert dossier["title"], episode_id
         assert dossier["references"], episode_id
@@ -80,5 +80,15 @@ def test_source_library_summary_reports_complete_category_mapping():
     summary = source_library_summary()
     assert summary["category_count"] == 25
     assert summary["enabled_category_count"] == 25
-    assert summary["unique_episode_count"] == 53
+    assert summary["unique_episode_count"] == 54
     assert all(count >= 2 for count in summary["category_episode_counts"].values())
+
+
+
+def test_hanuman_sanjeevani_dossier_uses_valmiki_four_herbs_and_sushena():
+    dossier = get_source_dossier("हनुमान जी और संजीवनी औषधियाँ")
+    assert "Yuddha-kāṇḍa, sarga 6.101" in dossier["tradition"]
+    required = "four herbs"
+    assert any(required in ref["supports"] for ref in dossier["references"])
+    assert any("Sushena" in rule for rule in dossier["must_preserve"])
+    assert any("wings" in rule for rule in dossier["forbidden_or_unsupported"])
