@@ -91,7 +91,7 @@ jobs:
       - name: Generate reel
         run: python -m src.main --category "$CATEGORY"
       - name: Persist validated story history
-        if: always()
+        if: always() && hashFiles('data/story-history.json') != ''
         run: |
           cp data/story-history.json /tmp/story-history-from-run.json
           git config user.name "github-actions[bot]"
