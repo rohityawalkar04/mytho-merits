@@ -98,12 +98,13 @@ SOURCE_DOSSIERS = {
               "Krishna redirects the Vraja community's worship toward Govardhana; Indra responds with a destructive storm; Krishna lifts the hill and shelters the cowherds and cattle; the storm ends and Indra recognises Krishna's greatness.")],
         [
             "The cowherds and their cattle shelter beneath Govardhana.",
-            "Krishna lifts the hill to protect the Vraja community.",
+            "Krishna lifts Govardhana with one hand in this Bhagavata account.",
             "Indra's storm ends before the community emerges."
         ],
         [
             "Hanuman or unrelated epic characters take part.",
             "Krishna uses a machine or external device.",
+            "Krishna lifts the mountain with two hands in this Bhagavata account.",
             "The episode is relocated to Dvaraka or Kurukshetra."
         ],
         aliases=["गोवर्धन", "गोवर्धन पर्वत", "govardhan", "govardhana"]
@@ -448,6 +449,7 @@ SOURCE_DOSSIERS = {
               "https://sacred-texts.com/book/the-mahabharata-book-3-vana-parva/section-iii",
               "During the Pandavas' forest exile, Yudhishthira prays to Surya for food; Surya grants the Akshaya Patra, which provides food under the conditions stated in the epic.")],
         ["Yudhishthira receives the vessel during the forest exile.",
+         "The vessel provides inexhaustible food while Draupadi has not yet eaten; after she eats, the day's food is exhausted.",
          "The vessel's conditions must not be omitted or changed."],
         ["Claiming the vessel produces food without limit after Draupadi has eaten, contrary to the episode's condition."]
     ),
