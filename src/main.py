@@ -5,7 +5,7 @@ from src.story import generate_story
 from src.providers import fal_generate_image, sarvam_tts
 from src.render import render
 from src.budget import Budget
-from src.topic_catalog import CATEGORIES, episodes_for_category, category_label
+from src.topic_catalog import CATEGORIES, category_label, select_next_episode
 from src.story_history import load_history, find_duplicate, append_story
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -26,9 +26,7 @@ def main():
     category=args.category or "custom"
     topic=args.topic
     if args.category:
-        eligible=episodes_for_category(args.category)
-        counts={candidate: sum(1 for item in history if item.get("category")==args.category and item.get("topic")==candidate) for candidate in eligible}
-        topic=min(eligible, key=lambda candidate: counts[candidate])
+        topic=select_next_episode(args.category, history)
         print(f"Selected category: {category_label(args.category)}; source-backed episode: {topic}")
     for secret in ("FAL_KEY","SARVAM_API_KEY","GROQ_API_KEY"):
         if not os.getenv(secret): raise RuntimeError(f"Missing required environment variable: {secret}")
