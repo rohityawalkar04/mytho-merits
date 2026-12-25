@@ -1,8 +1,10 @@
 """Persistent story history and conservative near-duplicate detection."""
 from datetime import datetime, timezone
+import base64
 import hashlib
 import json
 import re
+import zlib
 from pathlib import Path
 
 
@@ -49,11 +51,20 @@ def find_duplicate(story: dict, history: list[dict], threshold: float = 0.72) ->
             return {"similarity": 1.0, "title": item.get("title", "previous story"),
                     "category": item.get("category"), "topic": item.get("topic")}
         previous = item.get("story")
-        if not isinstance(previous, dict) and item.get("legacy_narration"):
-            previous = {
-                "title": item.get("title", ""),
-                "scenes": [{"narration": item.get("legacy_narration", "")}],
-            }
+        if not isinstance(previous, dict):
+            legacy_text = item.get("legacy_narration")
+            if not legacy_text and item.get("legacy_narration_zlib_b64"):
+                try:
+                    legacy_text = zlib.decompress(
+                        base64.b64decode(item["legacy_narration_zlib_b64"], validate=True)
+                    ).decode("utf-8")
+                except (ValueError, zlib.error, UnicodeDecodeError) as exc:
+                    raise RuntimeError("Legacy story history narration is corrupted; refusing to skip duplicate checks.") from exc
+            if legacy_text:
+                previous = {
+                    "title": item.get("title", ""),
+                    "scenes": [{"narration": legacy_text}],
+                }
         if isinstance(previous, dict):
             score = similarity(story, previous)
             if score >= threshold:
