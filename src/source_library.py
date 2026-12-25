@@ -539,9 +539,14 @@ SOURCE_DOSSIERS = {
     "savitri_satyavan": _dossier(
         "सावित्री और सत्यवान",
         "Mahabharata, Vana Parva, Pativrata-mahatmya, beginning at section CCLXLI (K. M. Ganguli translation)",
-        [_ref("Mahabharata, Vana Parva, Pativrata-mahatmya, section CCLXLI and following",
-              "https://www.bharatadesam.org/Mahabharata/m03/m03291.htm",
-              "Markandeya introduces Savitri as an exemplar of fidelity and virtue in response to Yudhishthira's question; the following narrative recounts her marriage to Satyavan and her encounter with Yama.")],
+        [
+            _ref("Mahabharata, Vana Parva, Pativrata-mahatmya, sections CCLXLI–CCXLII",
+                 "https://www.bharatadesam.org/Mahabharata/m03/m03291.htm",
+                 "Markandeya introduces Savitri; the narrative explains her choice of Satyavan and Narada's warning about his short life."),
+            _ref("Mahabharata, Vana Parva, Pativrata-mahatmya, sections CCXLIII–CCXLV",
+                 "https://www.bharatadesam.org/Mahabharata/m03/m03295.htm",
+                 "Savitri keeps her vow, follows Yama after Satyavan's death, obtains boons and secures Satyavan's return to life.")
+        ],
         ["Attribute this episode to the Mahabharata's Pativrata-mahatmya.",
          "Do not turn the story into an account of Savitri defeating Yama in physical combat."],
         ["Inventing a different husband or source tradition."]
