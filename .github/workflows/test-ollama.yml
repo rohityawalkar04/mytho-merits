@@ -8,21 +8,47 @@ on:
       - "src/story.py"
       - "src/hindi_story_reviewer.py"
       - "src/scriptural_validator.py"
+      - "src/source_library.py"
+      - "src/topic_catalog.py"
+      - "src/story_history.py"
       - "scripts/test_ollama.py"
-      - "tests/test_ollama_client.py"
+      - "tests/**"
       - ".github/workflows/test-ollama.yml"
   workflow_dispatch:
     inputs:
-      topic:
-        description: "Choose a curated Krishna episode"
+      category:
+        description: "Choose a deity or epic; the least-used approved episode is selected automatically"
         required: true
         type: choice
         options:
-          - "श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना"
-          - "श्रीकृष्ण और सुदामा की मित्रता"
+          - ganesha
+          - mahadev
+          - krishna
+          - rama
+          - hanuman
+          - parvati
+          - durga
+          - lakshmi
+          - saraswati
+          - kartikeya
+          - vishnu
+          - narasimha
+          - surya
+          - krishna_bala
+          - shiva_parvati
+          - ramayana
+          - mahabharata
+          - bhagavad_gita
+          - shiva_purana
+          - vishnu_purana
+          - bhagavata_purana
+          - garuda_purana
+          - devi_bhagavata
+          - samudra_manthan
+          - devotees
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: ollama-story-test
@@ -37,7 +63,7 @@ jobs:
       OLLAMA_HOST: http://127.0.0.1:11434
       OLLAMA_MODEL: qwen2.5:7b
       OLLAMA_NUM_PREDICT: "8192"
-      TOPIC: ${{ inputs.topic || 'श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना' }}
+      CATEGORY: ${{ inputs.category || 'krishna' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,8 +90,20 @@ jobs:
         run: pip install -r requirements.txt
       - name: Run local unit tests
         run: pytest -q
-      - name: Generate and validate story with Ollama only
-        run: python scripts/test_ollama.py --topic "$TOPIC"
+      - name: Generate, review and validate story with Ollama only
+        run: python scripts/test_ollama.py --category "$CATEGORY"
+      - name: Persist validated story history
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/story-history.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: persist validated mythology story history"
+            git push
+          else
+            echo "No story history changes to persist."
+          fi
       - name: Upload Ollama story and validation report
         if: always()
         uses: actions/upload-artifact@v4
