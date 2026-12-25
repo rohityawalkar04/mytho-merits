@@ -34,14 +34,14 @@ def ensure_story_title(data: dict, topic: str) -> dict:
             warnings = [str(warnings)]
             data["review_warnings"] = warnings
         warnings.append(
-            "Initial Groq draft omitted 'title'; the supplied topic was used as a "
+            "Initial model draft omitted 'title'; the supplied topic was used as a "
             "descriptive title. Human review required."
         )
     return data
 
 
 def generate_story(topic: str, scene_count: int = 10, previous_stories: list[dict] | None = None) -> dict:
-    # Fail before spending any Groq tokens if no curated source dossier exists.
+    # Fail before spending model tokens if no curated source dossier exists.
     dossier = get_source_dossier(topic)
     key = os.getenv("GROQ_API_KEY", "ollama-local")
     model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if os.getenv("LLM_PROVIDER", "groq").lower() == "ollama" else os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
@@ -70,7 +70,7 @@ def generate_story(topic: str, scene_count: int = 10, previous_stories: list[dic
                 "plot": " ".join(s.get("narration", "") for s in previous.get("scenes", []) if isinstance(s, dict))[:900],
             })
     uniqueness_instruction = (
-        "Previously generated stories in this category (avoid repeating their plot, hook, scene sequence, or emotional payoff):\n"
+        "Previously generated stories across this history (avoid repeating their plot, hook, scene sequence, or emotional payoff):\n"
         + json.dumps(previous_context, ensure_ascii=False)
         + "\nCreate a genuinely distinct retelling angle while remaining strictly within the supplied source dossier. "
         "Do not add events or facts merely to make it different. If the source cannot support a distinct story, fail rather than fabricate."
