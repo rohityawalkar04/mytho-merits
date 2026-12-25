@@ -114,7 +114,7 @@ jobs:
               if fingerprint and fingerprint not in seen:
                   remote.append(item)
                   seen.add(fingerprint)
-          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
             git add data/story-history.json
             if git diff --cached --quiet; then
