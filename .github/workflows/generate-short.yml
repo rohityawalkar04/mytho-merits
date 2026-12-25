@@ -93,15 +93,39 @@ jobs:
       - name: Persist validated story history
         if: always()
         run: |
+          cp data/story-history.json /tmp/story-history-from-run.json
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/story-history.json
-          if ! git diff --cached --quiet; then
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git checkout -B history-persist origin/main
+            python - <<'PY'
+          import json
+          from pathlib import Path
+          remote_path = Path("data/story-history.json")
+          run_path = Path("/tmp/story-history-from-run.json")
+          remote = json.loads(remote_path.read_text(encoding="utf-8")) if remote_path.exists() else []
+          generated = json.loads(run_path.read_text(encoding="utf-8"))
+          seen = {item.get("fingerprint") for item in remote if item.get("fingerprint")}
+          for item in generated:
+              fingerprint = item.get("fingerprint")
+              if fingerprint and fingerprint not in seen:
+                  remote.append(item)
+                  seen.add(fingerprint)
+          remote_path.write_text(json.dumps(remote, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
+            git add data/story-history.json
+            if git diff --cached --quiet; then
+              echo "No new story history entries to persist."
+              exit 0
+            fi
             git commit -m "chore: persist validated mythology story history"
-            git push
-          else
-            echo "No story history changes to persist."
-          fi
+            if git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "History push raced with another workflow; retrying merge (attempt $attempt/3)."
+          done
+          exit 1
       - name: Upload MP4 and production report
         if: always()
         uses: actions/upload-artifact@v4
