@@ -39,6 +39,8 @@ The source-grounded review can automatically repair a rejected draft once. If th
 - story fingerprint and creation timestamp;
 - the full validated story and scriptural review status.
 
+The initial repository history also preserves five earlier Groq-generated artifacts. They are explicitly marked `LEGACY_UNVALIDATED`; their narration is retained only for duplicate detection and is never treated as scriptural evidence.
+
 Duplicate checks run across categories, not just within the selected category. This is a practical duplicate-reduction system, not a mathematical guarantee that every possible retelling is unique. If three attempts remain too similar, generation stops before production image/voice rendering.
 
 ## Ollama story-only verification
