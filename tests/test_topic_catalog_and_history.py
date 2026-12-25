@@ -1,7 +1,7 @@
 import pytest
 
-from src.topic_catalog import CATEGORIES, ENABLED_EPISODES, episodes_for_category
-from src.story_history import find_duplicate, similarity, story_fingerprint
+from src.topic_catalog import CATEGORIES, ENABLED_EPISODES, episodes_for_category, select_next_episode
+from src.story_history import append_story, find_duplicate, load_history, similarity, story_fingerprint
 from src.source_library import SOURCE_DOSSIERS, get_source_dossier
 
 
@@ -53,3 +53,48 @@ def test_similarity_is_zero_for_disjoint_stories():
     left = {"title": "राम", "scenes": [{"narration": "वन यात्रा"}]}
     right = {"title": "कृष्ण", "scenes": [{"narration": "समुद्र मंथन"}]}
     assert similarity(left, right) == 0.0
+
+
+
+def test_episode_selector_uses_unused_episode_before_repeating():
+    episodes = episodes_for_category("krishna")
+    history = [{"category": "krishna", "topic": episodes[0]}]
+    assert select_next_episode("krishna", history) == episodes[1]
+
+
+def test_story_history_persists_provenance_and_character_metadata(tmp_path):
+    path = tmp_path / "data" / "story-history.json"
+    story = {
+        "title": "कथा",
+        "character_bible": [{"name": "श्रीकृष्ण"}, {"name": "सुदामा"}],
+        "scenes": [{"narration": "मित्रता और भक्ति"}],
+        "scriptural_accuracy": {
+            "status": "AI_SOURCE_GROUNDED_PASS",
+            "tradition": "Bhagavata Purana",
+            "references": [{"passage": "10.80", "url": "https://example.org"}],
+        },
+    }
+    append_story(path, [], story, "krishna", "श्रीकृष्ण और सुदामा की मित्रता")
+    saved = load_history(path)
+    assert len(saved) == 1
+    assert saved[0]["category"] == "krishna"
+    assert saved[0]["topic"] == "श्रीकृष्ण और सुदामा की मित्रता"
+    assert saved[0]["created_at"]
+    assert "मित्रता" in saved[0]["plot_summary"]
+    assert saved[0]["characters"] == ["श्रीकृष्ण", "सुदामा"]
+    assert saved[0]["source_references"][0]["passage"] == "10.80"
+    assert saved[0]["scriptural_status"] == "AI_SOURCE_GROUNDED_PASS"
+
+
+def test_story_history_is_append_only_and_not_truncated():
+    existing = [
+        {"fingerprint": str(i), "title": f"story-{i}", "story": {}}
+        for i in range(125)
+    ]
+    updated = append_story(
+        "/tmp/mytho-history-test.json", existing,
+        {"title": "नया", "scenes": [{"narration": "नई कथा"}]},
+        "krishna", "episode"
+    )
+    assert len(updated) == 126
+    assert updated[-1]["title"] == "नया"
