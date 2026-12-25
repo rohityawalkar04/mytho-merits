@@ -140,9 +140,13 @@ SOURCE_DOSSIERS = {
     "ganesha_birth": _dossier(
         "श्री गणेश का प्राकट्य",
         "Shiva Purana, Rudra-saṃhitā, Kumāra-khaṇḍa, chapters 13 and 15–18",
-        [_ref("Shiva Purana, Rudra-saṃhitā, Kumāra-khaṇḍa 13, 15–18",
-              "https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226133.html",
-              "The Shiva Purana's Kumara-khanda narrates Ganesha's birth, the conflict in which his head is severed, his restoration, and his installation as chief of the ganas.")],
+        [
+            _ref("Shiva Purana, Rudra-saṃhitā, Kumāra-khaṇḍa 13",
+                 "https://www.wisdomlib.org/hinduism/book/shiva-purana-english/d/doc226133.html",
+                 "The chapter introduces the birth of Ganesha."),
+            _ref("Shiva Purana, Rudra-saṃhitā, Kumāra-khaṇḍa 15–18", SHIVA,
+                 "The following chapters narrate the conflict, restoration of Ganesha's head and his installation as chief of the ganas.")
+        ],
         ["Identify this as the Shiva Purana's version.",
          "The severing and restoration of the head are separate narrative beats.",
          "The restored elephant head is part of this version."],
@@ -578,14 +582,15 @@ SOURCE_DOSSIERS = {
         ["Claiming this section is a critical-edition Sanskrit passage with verified verse numbering."]
     ),
     "garuda_kashyapa": _dossier(
-        "गरुड़ और कश्यप को गरुड़ी विद्या का ज्ञान",
+        "गरुड़ की सहायता से कश्यप द्वारा जले वृक्षों का पुनर्जीवन",
         "Garuda Purana, Dutt translation, Agastya Samhita, chapter III",
         [_ref("Garuda Purana, Agastya Samhita, chapter III",
               "https://www.wisdomlib.org/hinduism/book/the-garuda-purana-dutt/d/doc122477.html",
-              "The chapter's narrative frame says Garuda related the Purana to Kashyapa and mentions Garudi Vidya through which Kashyapa revived burnt trees. Treat this as the chapter's textual account, not a modern verified event.")],
+              "The chapter says that through Garuda, Kashyapa revived all the burnt trees, and that Garuda related the Purana to Kashyapa. It does not explain the method in this passage; do not invent a mantra or mechanism.")],
         ["Keep the story within the brief account actually stated in chapter III.",
          "Identify it as a textual/traditional account."],
-        ["Inventing a long adventure or additional characters absent from the source."]
+        ["Claiming this chapter names a specific mantra or technique for reviving the trees.",
+         "Inventing a long adventure or additional characters absent from the source."]
     ),
 
     "saraswati_yajnavalkya": _dossier(
@@ -632,9 +637,14 @@ SOURCE_DOSSIERS = {
     "vishnu_purana_prahlada": _dossier(
         "विष्णु पुराण में प्रह्लाद की भक्ति",
         "Vishnu Purana, Book 1, chapters 17–20",
-        [_ref("Vishnu Purana 1.17–1.20",
-              "https://nithinpalal.com/granthalaya/purana/vishnu/1-17",
-              "The narrative recounts Prahlada's devotion to Vishnu despite Hiranyakashipu's hostility, the attempts to harm him and Vishnu's protection in the Narasimha form.")],
+        [
+            _ref("Vishnu Purana 1.17",
+                 "https://nithinpalal.com/granthalaya/purana/vishnu/1-17",
+                 "Prahlada declares his devotion to Vishnu before Hiranyakashipu; the chapter records the father's anger and the boy's teaching."),
+            _ref("Vishnu Purana 1.18",
+                 "https://nithinpalal.com/granthalaya/purana/vishnu/1-18",
+                 "The story continues with attempts to poison and kill Prahlada; the boy remains unharmed and prays for the priests who are endangered.")
+        ],
         ["Attribute this account to the Vishnu Purana.",
          "Prahlada's devotion and his father's hostility are central."],
         ["Importing Bhagavata-only dialogue or scene details as if present in this recension."]
