@@ -88,7 +88,8 @@ SOURCE_DOSSIERS = {
             "Sudama is handed coins or treasure directly in the palace.",
             "Invented dialogue is presented as a verbatim Bhagavata quotation."
         ],
-        aliases=["सुदामा", "श्रीदामा", "sudama", "sridaman", "krishna and sudama"]
+        aliases=["सुदामा", "श्रीदामा", "sudama", "sridaman", "krishna and sudama"],
+        source_note="The G. V. Tagare translation notes that the Bhagavata text itself does not state the Brahmin friend's name; 'Śrīdāman' is supplied from the chapter colophon. 'Sudama' is the familiar popular name. Keep this textual distinction in metadata."
     ),
     "govardhan": _dossier(
         "श्रीकृष्ण द्वारा गोवर्धन पर्वत उठाना",
@@ -630,7 +631,8 @@ SOURCE_DOSSIERS = {
         ],
         ["Identify this specifically as the Vishnu Purana version.",
          "Do not import Narada's guidance or other Bhagavata-specific details without noting a variant."],
-        ["Blending the Bhagavata and Vishnu Purana versions without attribution."]
+        ["Blending the Bhagavata and Vishnu Purana versions without attribution."],
+        source_note="The cited site provides a modern verse-by-verse English rendering whose glosses are the site author's own meaning; use the Sanskrit verse/chapter anchors and do not present the English wording as a critical scholarly translation."
     ),
     "vishnu_purana_prahlada": _dossier(
         "विष्णु पुराण में प्रह्लाद की भक्ति",
@@ -642,7 +644,8 @@ SOURCE_DOSSIERS = {
         ],
         ["Attribute this account to the Vishnu Purana.",
          "Prahlada's devotion and his father's hostility are central."],
-        ["Importing Bhagavata-only dialogue or scene details as if present in this recension."]
+        ["Importing Bhagavata-only dialogue or scene details as if present in this recension."],
+        source_note="The cited site provides a modern verse-by-verse English rendering whose glosses are the site author's own meaning; use the Sanskrit verse/chapter anchors and do not present the English wording as a critical scholarly translation."
     ),
     "vishnu_purana_manthan": _dossier(
         "विष्णु पुराण में समुद्र मंथन",
@@ -651,7 +654,8 @@ SOURCE_DOSSIERS = {
               "The chapter narrates Durvasa's curse following Indra's disrespect of the garland, the loss of prosperity, and the Devas and Asuras churning the ocean to recover it.")],
         ["Durvasa's garland and Indra's disrespect precede the loss of prosperity.",
          "The churning is undertaken to recover prosperity."],
-        ["Claiming the chapter begins with the poison or with Lakshmi's emergence."]
+        ["Claiming the chapter begins with the poison or with Lakshmi's emergence."],
+        source_note="The cited site provides a modern verse-by-verse English rendering whose glosses are the site author's own meaning; use the Sanskrit verse/chapter anchors and do not present the English wording as a critical scholarly translation."
     ),
     "narasimha_manifestation": _dossier(
         "भगवान नृसिंह का प्राकट्य",
