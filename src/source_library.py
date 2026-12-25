@@ -581,18 +581,6 @@ SOURCE_DOSSIERS = {
          "Do not invent a chapter or verse number."],
         ["Claiming this section is a critical-edition Sanskrit passage with verified verse numbering."]
     ),
-    "garuda_kashyapa": _dossier(
-        "गरुड़ की सहायता से कश्यप द्वारा जले वृक्षों का पुनर्जीवन",
-        "Garuda Purana, Dutt translation, Agastya Samhita, chapter III",
-        [_ref("Garuda Purana, Agastya Samhita, chapter III",
-              "https://www.wisdomlib.org/hinduism/book/the-garuda-purana-dutt/d/doc122477.html",
-              "The chapter says that through Garuda, Kashyapa revived all the burnt trees, and that Garuda related the Purana to Kashyapa. It does not explain the method in this passage; do not invent a mantra or mechanism.")],
-        ["Keep the story within the brief account actually stated in chapter III.",
-         "Identify it as a textual/traditional account."],
-        ["Claiming this chapter names a specific mantra or technique for reviving the trees.",
-         "Inventing a long adventure or additional characters absent from the source."]
-    ),
-
     "saraswati_yajnavalkya": _dossier(
         "याज्ञवल्क्य और माँ सरस्वती की स्तुति",
         "Devi Bhagavata Purana, Book 9, chapter 5",
