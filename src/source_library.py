@@ -668,6 +668,20 @@ SOURCE_DOSSIERS = {
         ["Changing the threshold, time or manner of the event into an unrelated battle."]
     ),
 
+
+    "garuda_queries": _dossier(
+        "गरुड़ के प्रश्न और भगवान विष्णु का उत्तर",
+        "Garuda Purana, abridged section 'Garuda Queries'",
+        [_ref("Garuda Purana, abridged section 'Garuda Queries'",
+              "https://www.wisdomlib.org/hinduism/book/the-garuda-purana/d/doc59343.html",
+              "Garuda visits the three worlds, returns to Vaikuntha and asks Lord Krishna about death, funeral rites and what follows death. The sages' frame narrative recounts Garuda's questions. Treat the source as an abridged translation and keep the story in question-and-answer form.")],
+        ["Garuda asks the questions after returning from his visit to the three worlds.",
+         "The source is an abridged Garuda Purana dialogue.",
+         "Present teachings as the text's religious account, not scientific proof."],
+        ["Inventing a battle or physical adventure in this dialogue.",
+         "Claiming independent empirical verification of the afterlife descriptions."]
+    ),
+
 }
 
 CATEGORY_EPISODES = {
@@ -692,7 +706,7 @@ CATEGORY_EPISODES = {
     "shiva_purana": ["ganesha_birth", "ganesha_marriage", "daksha_yajna", "tripura", "parvati_marriage"],
     "vishnu_purana": ["vishnu_purana_manthan", "vishnu_purana_dhruva", "vishnu_purana_prahlada"],
     "bhagavata_purana": ["sudama", "govardhan", "dhruva", "prahlada", "gajendra", "vamana_bali"],
-    "garuda_purana": ["garuda_boon", "garuda_kashyapa"],
+    "garuda_purana": ["garuda_boon", "garuda_queries"],
     "devi_bhagavata": ["satyavrata", "lakshmi_ganga_saraswati", "lakshmi_birth"],
     "samudra_manthan": ["neelkanth", "samudra_lakshmi", "samudra_mohini"],
     "devotees": ["sudama", "dhruva", "prahlada", "gajendra", "ambarisha", "satyavrata"],
