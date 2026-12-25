@@ -23,7 +23,7 @@ Keep one consistent visual identity per named character. Describe each character
 def ensure_story_title(data: dict, topic: str) -> dict:
     """Provide a truthful topic-based title if the model omitted one."""
     if not isinstance(data, dict):
-        raise ValueError("Groq story draft must be a JSON object")
+        raise ValueError("Model story draft must be a JSON object")
     title = data.get("title")
     if not isinstance(title, str) or not title.strip():
         if not isinstance(topic, str) or not topic.strip():
@@ -42,7 +42,7 @@ def ensure_story_title(data: dict, topic: str) -> dict:
 
 def generate_story(topic: str, scene_count: int = 10, previous_stories: list[dict] | None = None) -> dict:
     # Fail before spending any Groq tokens if no curated source dossier exists.
-    get_source_dossier(topic)
+    dossier = get_source_dossier(topic)
     key = os.getenv("GROQ_API_KEY", "ollama-local")
     model = os.getenv("OLLAMA_MODEL", "qwen2.5:7b") if os.getenv("LLM_PROVIDER", "groq").lower() == "ollama" else os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
     schema = {
@@ -77,6 +77,9 @@ def generate_story(topic: str, scene_count: int = 10, previous_stories: list[dic
         if previous_context else "This is the first recorded story in this category; choose a clear, source-supported narrative angle."
     )
     prompt = f"""Topic: {topic}
+SOURCE DOSSIER — THE ONLY PERMITTED FACTUAL BASIS:
+{json.dumps(dossier, ensure_ascii=False)}
+Use only the source dossier for plot facts, chronology, character relationships, objects and outcomes. Do not add events or dialogue details from memory or other versions. If the dossier is too brief to support a distinct 10-scene story, return a clear generation failure instead of inventing details.
 {uniqueness_instruction}
 Create exactly {scene_count} scenes for a ~60-second Short.
 Return JSON with keys: title, source_note, character_bible, hook_options, selected_hook, scenes, closing_line.
@@ -138,7 +141,7 @@ Previous response:
         actual = len(scenes) if isinstance(scenes, list) else "missing"
         returned_keys = sorted(data.keys()) if isinstance(data, dict) else []
         raise ValueError(
-            f"Groq generated {actual} scenes after 3 semantic repair attempts; "
+            f"The model generated {actual} scenes after 3 semantic repair attempts; "
             f"expected exactly {scene_count}. Returned top-level keys: {returned_keys}. "
             "Story review was not run."
         )
