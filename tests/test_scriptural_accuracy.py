@@ -1,13 +1,14 @@
 import pytest
 
-from src.scriptural_validator import get_source_dossier
+from src.scriptural_validator import get_source_dossier, SOURCE_DOSSIERS, validate_claim_audit
+from src.source_library import CATEGORIES, CATEGORY_EPISODES
 
 
-def test_sudama_topic_resolves_to_bhagavata_source_dossier():
+def test_sudama_topic_resolves_to_correct_bhagavata_source_dossier():
     dossier = get_source_dossier("श्रीकृष्ण और सुदामा की मित्रता")
-    assert dossier["tradition"] == "Bhagavata Purana, Tenth Canto, chapters 10.80–10.81"
-    assert any("four handfuls of flattened rice" in item["supports"]
-               for item in dossier["references"])
+    assert dossier["tradition"] == "Bhagavata Purana, Tenth Skandha, chapters 10.80–10.81"
+    assert any("four handfuls" in item["supports"] for item in dossier["references"])
+    assert all("doc11289" in item["url"] for item in dossier["references"])
 
 
 def test_govardhan_topic_resolves_to_bhagavata_source_dossier():
@@ -20,9 +21,25 @@ def test_unknown_topic_fails_closed_before_generation():
         get_source_dossier("कर्ण और अर्जुन का अंतिम युद्ध")
 
 
-def test_claim_audit_requires_coverage_for_every_scene():
-    from src.scriptural_validator import validate_claim_audit
+def test_every_registered_episode_has_references_and_guardrails():
+    assert len(SOURCE_DOSSIERS) >= 30
+    for episode_id, dossier in SOURCE_DOSSIERS.items():
+        assert dossier["title"], episode_id
+        assert dossier["references"], episode_id
+        assert all(ref.get("passage") and ref.get("url") and ref.get("supports")
+                   for ref in dossier["references"]), episode_id
+        assert dossier["must_preserve"], episode_id
+        assert dossier["forbidden_or_unsupported"], episode_id
 
+
+def test_every_category_points_only_to_existing_episode_dossiers():
+    for category, _ in CATEGORIES:
+        ids = CATEGORY_EPISODES[category]
+        assert len(ids) >= 2
+        assert all(episode_id in SOURCE_DOSSIERS for episode_id in ids)
+
+
+def test_claim_audit_requires_coverage_for_every_scene():
     claims = [
         {"claim": "Krishna welcomes Sudama", "status": "SUPPORTED", "scene_numbers": [1, 2]},
         {"claim": "No additional factual claim; visual transition only", "status": "REMOVED", "scene_numbers": [3]},
@@ -31,8 +48,6 @@ def test_claim_audit_requires_coverage_for_every_scene():
 
 
 def test_claim_audit_rejects_uncovered_scene():
-    from src.scriptural_validator import validate_claim_audit
-
     claims = [
         {"claim": "Krishna welcomes Sudama", "status": "SUPPORTED", "scene_numbers": [1, 2]},
     ]
@@ -40,8 +55,6 @@ def test_claim_audit_rejects_uncovered_scene():
 
 
 def test_claim_audit_rejects_contradicted_or_unsupported_claims():
-    from src.scriptural_validator import validate_claim_audit
-
     claims = [
         {"claim": "Sudama receives gold at the palace", "status": "CONTRADICTED", "scene_numbers": [1]},
     ]
@@ -49,8 +62,6 @@ def test_claim_audit_rejects_contradicted_or_unsupported_claims():
 
 
 def test_claim_audit_rejects_invalid_scene_numbers():
-    from src.scriptural_validator import validate_claim_audit
-
     claims = [
         {"claim": "A factual claim", "status": "SUPPORTED", "scene_numbers": [0]},
     ]
