@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.story import generate_story
 from src.story_history import append_story, find_duplicate, load_history
 from src.story_validator import build_narration, validate_story
-from src.topic_catalog import CATEGORIES, category_label, episodes_for_category
+from src.topic_catalog import CATEGORIES, category_label, select_next_episode
 
 
 def main():
@@ -40,15 +40,7 @@ def main():
         if args.topic:
             topic = args.topic
         else:
-            eligible = episodes_for_category(category)
-            counts = {
-                candidate: sum(
-                    1 for item in history
-                    if item.get("category") == category and item.get("topic") == candidate
-                )
-                for candidate in eligible
-            }
-            topic = min(eligible, key=lambda candidate: counts[candidate])
+            topic = select_next_episode(category, history)
 
         print(f"OLLAMA_PROVIDER={os.getenv('OLLAMA_MODEL', 'qwen2.5:7b')}")
         print(f"SELECTED_CATEGORY={category_label(category)}")
