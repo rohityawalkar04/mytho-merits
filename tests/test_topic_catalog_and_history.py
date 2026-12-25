@@ -1,7 +1,8 @@
 import pytest
 
-from src.topic_catalog import CATEGORIES, episodes_for_category
+from src.topic_catalog import CATEGORIES, ENABLED_EPISODES, episodes_for_category
 from src.story_history import find_duplicate, similarity, story_fingerprint
+from src.source_library import SOURCE_DOSSIERS, get_source_dossier
 
 
 def test_category_catalog_has_25_unique_options():
@@ -10,17 +11,28 @@ def test_category_catalog_has_25_unique_options():
     assert len(ids) == len(set(ids))
 
 
-def test_krishna_category_exposes_only_reviewed_episodes():
+def test_all_25_categories_have_at_least_two_source_backed_episode_choices():
+    assert set(ENABLED_EPISODES) == {key for key, _ in CATEGORIES}
+    for category_id, _ in CATEGORIES:
+        episodes = episodes_for_category(category_id)
+        assert len(episodes) >= 2, category_id
+        assert len(episodes) == len(set(episodes)), category_id
+        for episode in episodes:
+            dossier = get_source_dossier(episode)
+            assert dossier["references"], episode
+            assert dossier["must_preserve"], episode
+            assert dossier["forbidden_or_unsupported"], episode
+
+
+def test_krishna_category_keeps_original_reviewed_episodes():
     episodes = episodes_for_category("krishna")
-    assert len(episodes) == 2
     assert any("सुदामा" in episode for episode in episodes)
     assert any("गोवर्धन" in episode for episode in episodes)
 
 
-@pytest.mark.parametrize("category", ["ganesha", "mahadev", "mahabharata", "ramayana"])
-def test_categories_without_curated_dossiers_fail_closed(category):
-    with pytest.raises(ValueError, match="SOURCE_LIBRARY_NOT_READY"):
-        episodes_for_category(category)
+def test_unknown_category_fails_closed():
+    with pytest.raises(ValueError, match="Unknown mythology category"):
+        episodes_for_category("not-a-real-category")
 
 
 def test_story_fingerprint_is_stable():
