@@ -49,9 +49,9 @@ def main():
         prior=prior+[candidate]
     if story is None:
         raise RuntimeError("UNIQUE_STORY_NOT_FOUND: Groq produced a duplicate/near-duplicate after 3 attempts; no story will be rendered.")
-    history=append_story(history_path,history,story,category,topic)
     if not story["scenes"][0]["narration"].strip().startswith(story["selected_hook"].strip()):
         story["scenes"][0]["narration"]=story["selected_hook"].strip()+" "+story["scenes"][0]["narration"].strip()
+    history=append_story(history_path,history,story,category,topic)
     (work/"story.json").write_text(json.dumps(story,ensure_ascii=False,indent=2))
     budget.reserve(b["image_cost_inr"]*len(story["scenes"]),"scene images")
     # Identity continuity within the cap: strict reusable character descriptions,
