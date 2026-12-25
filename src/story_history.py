@@ -49,6 +49,11 @@ def find_duplicate(story: dict, history: list[dict], threshold: float = 0.72) ->
             return {"similarity": 1.0, "title": item.get("title", "previous story"),
                     "category": item.get("category"), "topic": item.get("topic")}
         previous = item.get("story")
+        if not isinstance(previous, dict) and item.get("legacy_narration"):
+            previous = {
+                "title": item.get("title", ""),
+                "scenes": [{"narration": item.get("legacy_narration", "")}],
+            }
         if isinstance(previous, dict):
             score = similarity(story, previous)
             if score >= threshold:
