@@ -390,9 +390,13 @@ SOURCE_DOSSIERS = {
     "dhruva": _dossier(
         "बालक ध्रुव की अटूट भक्ति",
         "Bhagavata Purana, Fourth Skandha, chapters 4.8–4.12",
-        [_ref("Bhagavata Purana 4.8–4.12",
-              "https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1127092.html",
-              "Dhruva is hurt by his stepmother's words; his mother directs him toward Vishnu; Narada guides him; Dhruva performs penance and receives Vishnu's grace and a lasting celestial station.")],
+        [
+            _ref("Bhagavata Purana 4.8",
+                 "https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1127092.html",
+                 "Dhruva is hurt by his stepmother's words; his mother directs him toward Vishnu; Narada guides him toward penance."),
+            _ref("Bhagavata Purana 4.9–4.12", BHAGAVATA,
+                 "The remaining chapters narrate Dhruva's austerities, Vishnu's appearance, the boon and Dhruva's celestial station.")
+        ],
         ["Dhruva is the son of Uttanapada and Suniti.",
          "Narada guides Dhruva's worship.",
          "This Bhagavata version should not be blended with the Vishnu Purana's variant details."],
@@ -402,9 +406,13 @@ SOURCE_DOSSIERS = {
     "ambarisha": _dossier(
         "राजा अंबरीष और दुर्वासा ऋषि",
         "Bhagavata Purana, Ninth Skandha, chapters 9.4–9.5",
-        [_ref("Bhagavata Purana 9.4–9.5",
-              "https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128844.html",
-              "The text narrates King Ambarisha's devotion, the observance of a vow, Durvasa's anger, the Sudarshana episode and the Lord's protection of the devotee.")],
+        [
+            _ref("Bhagavata Purana 9.4", BHAGAVATA,
+                 "The chapter introduces King Ambarisha's devotion and the observance of his vow."),
+            _ref("Bhagavata Purana 9.5",
+                 "https://www.wisdomlib.org/hinduism/book/the-bhagavata-purana/d/doc1128844.html",
+                 "The story concludes with Durvasa's anger, the Sudarshana episode and the Lord's protection of the devotee.")
+        ],
         ["Ambarisha is portrayed as a devoted king.",
          "Durvasa's anger and the Sudarshana episode are part of this account."],
         ["Claiming Ambarisha attacks or defeats Durvasa in battle."]
@@ -612,9 +620,14 @@ SOURCE_DOSSIERS = {
     "vishnu_purana_dhruva": _dossier(
         "विष्णु पुराण में ध्रुव की तपस्या",
         "Vishnu Purana, Book 1, chapters 11–12",
-        [_ref("Vishnu Purana 1.11–1.12",
-              "https://nithinpalal.com/granthalaya/purana/vishnu/1-12",
-              "Dhruva undertakes penance to attain an exalted position; in this Vishnu Purana version the seven sages guide him and Vishnu grants the boon. This version differs in details from Bhagavata Purana 4.8–4.12.")],
+        [
+            _ref("Vishnu Purana 1.11",
+                 "https://nithinpalal.com/granthalaya/purana/vishnu/1-11",
+                 "Dhruva is rejected by his stepmother, turns to his mother Suniti, leaves home and meets the seven sages."),
+            _ref("Vishnu Purana 1.12",
+                 "https://nithinpalal.com/granthalaya/purana/vishnu/1-12",
+                 "The chapter narrates Dhruva's penance, Vishnu's appearance and the granting of the pole-star position. This version differs in details from Bhagavata Purana 4.8–4.12.")
+        ],
         ["Identify this specifically as the Vishnu Purana version.",
          "Do not import Narada's guidance or other Bhagavata-specific details without noting a variant."],
         ["Blending the Bhagavata and Vishnu Purana versions without attribution."]
