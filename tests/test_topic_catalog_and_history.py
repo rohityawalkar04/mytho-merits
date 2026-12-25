@@ -120,6 +120,22 @@ def test_repository_history_preserves_legacy_unvalidated_artifacts():
     repository_root = Path(__file__).resolve().parents[1]
     history = load_history(repository_root / "data" / "story-history.json")
     legacy = [item for item in history if item.get("legacy_status") == "LEGACY_UNVALIDATED_ARTIFACT"]
-    assert len(legacy) >= 2
+    assert len(legacy) >= 5
     assert all(item.get("scriptural_status") == "LEGACY_UNVALIDATED" for item in legacy)
     assert all(not item.get("source_references") for item in legacy)
+
+
+
+def test_compressed_legacy_narration_is_checked_for_duplicates():
+    import base64
+    import zlib
+    narration = "हनुमान ने हिमालय से औषधियों वाला पर्वत शिखर लाकर सुषेण को दिया।"
+    compressed = base64.b64encode(zlib.compress(narration.encode("utf-8"), 9)).decode("ascii")
+    story = {"title": "हनुमान की कथा", "scenes": [{"narration": narration}]}
+    history = [{
+        "fingerprint": "not-the-same-fingerprint",
+        "title": "हनुमान की कथा",
+        "legacy_narration_zlib_b64": compressed,
+        "scriptural_status": "LEGACY_UNVALIDATED",
+    }]
+    assert find_duplicate(story, history) is not None
