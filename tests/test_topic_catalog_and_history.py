@@ -86,13 +86,13 @@ def test_story_history_persists_provenance_and_character_metadata(tmp_path):
     assert saved[0]["scriptural_status"] == "AI_SOURCE_GROUNDED_PASS"
 
 
-def test_story_history_is_append_only_and_not_truncated():
+def test_story_history_is_append_only_and_not_truncated(tmp_path):
     existing = [
         {"fingerprint": str(i), "title": f"story-{i}", "story": {}}
         for i in range(125)
     ]
     updated = append_story(
-        "/tmp/mytho-history-test.json", existing,
+        tmp_path / "story-history.json", existing,
         {"title": "नया", "scenes": [{"narration": "नई कथा"}]},
         "krishna", "episode"
     )
