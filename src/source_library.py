@@ -681,6 +681,36 @@ SOURCE_DOSSIERS = {
          "Claiming independent empirical verification of the afterlife descriptions."]
     ),
 
+
+    "hanuman_sanjeevani": _dossier(
+        "हनुमान जी और संजीवनी औषधियाँ",
+        "Valmiki Ramayana, Yuddha-kāṇḍa, sarga 6.101",
+        [
+            _ref("Valmiki Ramayana, Yuddha-kāṇḍa 6.101, verses 1–57",
+                 "https://sanskritdocuments.org/sites/valmikiramayan/yuddha/sarga101/yuddharoman101.htm",
+                 "Ravana strikes Lakshmana with a śakti weapon; Rama calls Sushena, the physician. Sushena confirms Lakshmana is alive and sends Hanuman to Mount Mahodaya, whose southern peak bears four herbs: Viśalyakaraṇī, Sāvarṇyakaraṇī, Sañjīvakaraṇī and Sandhānī. Hanuman cannot identify them and brings the mountain peak. Sushena extracts and administers the herb through Lakshmana's nose; Lakshmana revives."),
+            _ref("Valmiki Ramayana, Yuddha-kāṇḍa 6.101, Sanskrit text",
+                 "https://sanskritdocuments.org/sites/valmikiramayan/yuddha/sarga101/yuddhasans101.htm",
+                 "The Sanskrit passage gives the four herb names, Hanuman's decision to carry the mountain peak and Sushena's nasal administration.")
+        ],
+        [
+            "Sushena, not Rama, gives Hanuman the medical instruction in this sarga.",
+            "The source names four herbs, not one generic plant; 'Sanjeevani' is a popular shorthand, not the complete list in this passage.",
+            "The mountain is Mount Mahodaya in this Valmiki passage; Hanuman brings its peak because he cannot identify the herbs.",
+            "Sushena administers the crushed herb through Lakshmana's nose; do not say he rubs it onto the skin.",
+            "Lakshmana was struck by Ravana's śakti weapon in this episode."
+        ],
+        [
+            "Hanuman has wings or flies like a bird.",
+            "Hanuman brings the entire mountain range rather than the mountain peak described in the passage.",
+            "Rama directly sends Hanuman for the herb, bypassing Sushena's instruction.",
+            "A single named Sanjeevani plant is explicitly identified in this sarga.",
+            "The herb is rubbed onto Lakshmana's body or swallowed as a drink."
+        ],
+        aliases=["संजीवनी", "संजीवनी बूटी", "हनुमान संजीवनी", "hanuman sanjeevani", "sanjeevani herbs"],
+        source_note="The familiar 'Sanjeevani Booti' label compresses a more specific Valmiki passage naming four medicinal herbs. This dossier follows Yuddha-kāṇḍa 6.101; later retellings may name the mountain Dronagiri or simplify the herb list. Do not silently merge those variants."
+    ),
+
 }
 
 CATEGORY_EPISODES = {
@@ -688,7 +718,7 @@ CATEGORY_EPISODES = {
     "mahadev": ["neelkanth", "daksha_yajna", "tripura"],
     "krishna": ["sudama", "govardhan", "kaliya", "putana", "damodara"],
     "rama": ["rama_birth", "ahilya", "sita_swayamvara", "ganga_descent"],
-    "hanuman": ["hanuman_leap", "hanuman_sita", "hanuman_lanka"],
+    "hanuman": ["hanuman_leap", "hanuman_sita", "hanuman_lanka", "hanuman_sanjeevani"],
     "parvati": ["parvati_birth", "parvati_penance", "parvati_marriage"],
     "durga": ["mahishasura", "chanda_munda", "raktabija", "shumbha_nishumbha"],
     "lakshmi": ["samudra_lakshmi", "lakshmi_birth", "lakshmi_ganga_saraswati"],
@@ -699,7 +729,7 @@ CATEGORY_EPISODES = {
     "surya": ["aditya_hridayam", "karna_birth", "akshaya_patra"],
     "krishna_bala": ["putana", "damodara", "kaliya"],
     "shiva_parvati": ["parvati_penance", "parvati_marriage", "daksha_yajna"],
-    "ramayana": ["rama_birth", "ahilya", "sita_swayamvara", "ganga_descent", "hanuman_leap"],
+    "ramayana": ["rama_birth", "ahilya", "sita_swayamvara", "ganga_descent", "hanuman_leap", "hanuman_sanjeevani"],
     "mahabharata": ["karna_birth", "nala_damayanti", "savitri_satyavan", "akshaya_patra"],
     "bhagavad_gita": ["gita_arjuna", "gita_vishvarupa", "gita_karma"],
     "shiva_purana": ["ganesha_birth", "ganesha_marriage", "daksha_yajna", "tripura", "parvati_marriage"],
