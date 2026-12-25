@@ -704,6 +704,21 @@ def episodes_for_category(category_id: str) -> list[str]:
     return [SOURCE_DOSSIERS[episode_id]["title"] for episode_id in ids]
 
 
+def select_next_episode(category_id: str, history: list[dict]) -> str:
+    """Prefer never-used episodes; after coverage, choose the least-used episode."""
+    eligible = episodes_for_category(category_id)
+    counts = {
+        topic: sum(
+            1 for item in history
+            if item.get("category") == category_id and item.get("topic") == topic
+        )
+        for topic in eligible
+    }
+    unused = [topic for topic in eligible if counts[topic] == 0]
+    pool = unused or eligible
+    return min(pool, key=lambda topic: counts[topic])
+
+
 def get_source_dossier(topic: str) -> dict:
     normalized = " ".join((topic or "").casefold().split())
     matches = []
