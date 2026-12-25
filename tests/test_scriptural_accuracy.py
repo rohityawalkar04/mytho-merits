@@ -8,7 +8,8 @@ def test_sudama_topic_resolves_to_correct_bhagavata_source_dossier():
     dossier = get_source_dossier("श्रीकृष्ण और सुदामा की मित्रता")
     assert dossier["tradition"] == "Bhagavata Purana, Tenth Skandha, chapters 10.80–10.81"
     assert any("four handfuls" in item["supports"] for item in dossier["references"])
-    assert all("doc11289" in item["url"] for item in dossier["references"])
+    assert "doc1128959.html" in dossier["references"][0]["url"]
+    assert dossier["references"][1]["url"].endswith("/sitemap")
 
 
 def test_govardhan_topic_resolves_to_bhagavata_source_dossier():
@@ -22,7 +23,7 @@ def test_unknown_topic_fails_closed_before_generation():
 
 
 def test_every_registered_episode_has_references_and_guardrails():
-    assert len(SOURCE_DOSSIERS) >= 30
+    assert len(SOURCE_DOSSIERS) == 53
     for episode_id, dossier in SOURCE_DOSSIERS.items():
         assert dossier["title"], episode_id
         assert dossier["references"], episode_id
@@ -66,3 +67,9 @@ def test_claim_audit_rejects_invalid_scene_numbers():
         {"claim": "A factual claim", "status": "SUPPORTED", "scene_numbers": [0]},
     ]
     assert "invalid scene number" in validate_claim_audit(claims, 1)
+
+
+
+def test_every_source_dossier_is_reachable_from_a_category():
+    used = {episode_id for episode_ids in CATEGORY_EPISODES.values() for episode_id in episode_ids}
+    assert used == set(SOURCE_DOSSIERS)
