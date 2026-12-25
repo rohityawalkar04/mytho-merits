@@ -52,7 +52,7 @@ permissions:
 
 concurrency:
   group: ollama-story-test
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   ollama-story-test:
