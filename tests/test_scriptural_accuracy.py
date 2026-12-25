@@ -1,7 +1,7 @@
 import pytest
 
 from src.scriptural_validator import get_source_dossier, SOURCE_DOSSIERS, validate_claim_audit
-from src.source_library import CATEGORIES, CATEGORY_EPISODES
+from src.source_library import CATEGORIES, CATEGORY_EPISODES, source_library_summary
 
 
 def test_sudama_topic_resolves_to_correct_bhagavata_source_dossier():
@@ -73,3 +73,12 @@ def test_claim_audit_rejects_invalid_scene_numbers():
 def test_every_source_dossier_is_reachable_from_a_category():
     used = {episode_id for episode_ids in CATEGORY_EPISODES.values() for episode_id in episode_ids}
     assert used == set(SOURCE_DOSSIERS)
+
+
+
+def test_source_library_summary_reports_complete_category_mapping():
+    summary = source_library_summary()
+    assert summary["category_count"] == 25
+    assert summary["enabled_category_count"] == 25
+    assert summary["unique_episode_count"] == 53
+    assert all(count >= 2 for count in summary["category_episode_counts"].values())
