@@ -1,4 +1,5 @@
 """Persistent story history and conservative near-duplicate detection."""
+from datetime import datetime, timezone
 import hashlib
 import json
 import re
@@ -10,7 +11,7 @@ def _tokens(story: dict) -> set[str]:
         story.get("title", ""),
         story.get("selected_hook", ""),
         story.get("closing_line", ""),
-        *[scene.get("narration", "") for scene in story.get("scenes", [])],
+        *[scene.get("narration", "") for scene in story.get("scenes", []) if isinstance(scene, dict)],
     ]
     text = " ".join(str(x) for x in pieces).casefold()
     return set(re.findall(r"[\u0900-\u097f]+|[a-z0-9]+", text))
@@ -45,26 +46,44 @@ def find_duplicate(story: dict, history: list[dict], threshold: float = 0.72) ->
     fingerprint = story_fingerprint(story)
     for item in history:
         if item.get("fingerprint") == fingerprint:
-            return {"similarity": 1.0, "title": item.get("title", "previous story")}
+            return {"similarity": 1.0, "title": item.get("title", "previous story"),
+                    "category": item.get("category"), "topic": item.get("topic")}
         previous = item.get("story")
         if isinstance(previous, dict):
             score = similarity(story, previous)
             if score >= threshold:
-                return {"similarity": round(score, 3), "title": item.get("title", "previous story")}
+                return {"similarity": round(score, 3), "title": item.get("title", "previous story"),
+                        "category": item.get("category"), "topic": item.get("topic")}
     return None
 
 
 def append_story(path: str | Path, history: list[dict], story: dict, category: str, topic: str) -> list[dict]:
     updated = list(history)
+    accuracy = story.get("scriptural_accuracy") if isinstance(story.get("scriptural_accuracy"), dict) else {}
+    scenes = story.get("scenes", [])
+    plot_summary = " ".join(
+        str(scene.get("narration", "")).strip()
+        for scene in scenes if isinstance(scene, dict)
+    )[:1200]
     updated.append({
         "fingerprint": story_fingerprint(story),
         "title": story.get("title", ""),
         "category": category,
         "topic": topic,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "plot_summary": plot_summary,
+        "characters": [
+            str(character.get("name", "")).strip()
+            for character in story.get("character_bible", [])
+            if isinstance(character, dict) and character.get("name")
+        ],
+        "source_tradition": accuracy.get("tradition"),
+        "source_references": accuracy.get("references", []),
+        "scriptural_status": accuracy.get("status"),
         "story": story,
     })
-    # Retain a bounded history while preserving enough context to detect repeats.
-    updated = updated[-100:]
+    # Keep the full append-only history. It is persisted in the repository by
+    # the GitHub Actions workflows; no arbitrary last-100 truncation.
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     Path(path).write_text(json.dumps(updated, ensure_ascii=False, indent=2), encoding="utf-8")
     return updated
