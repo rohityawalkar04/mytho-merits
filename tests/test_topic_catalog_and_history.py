@@ -98,3 +98,17 @@ def test_story_history_is_append_only_and_not_truncated(tmp_path):
     )
     assert len(updated) == 126
     assert updated[-1]["title"] == "नया"
+
+
+
+def test_legacy_unvalidated_history_is_still_used_for_duplicate_detection():
+    story = {"title": "पुरानी कथा", "scenes": [{"narration": "कृष्ण ने सुदामा का स्वागत किया और चावल स्वीकार किए।"}]}
+    history = [{
+        "fingerprint": "legacy-no-fingerprint-match",
+        "title": "पुरानी कथा",
+        "category": "krishna",
+        "topic": "श्रीकृष्ण और सुदामा की मित्रता",
+        "legacy_narration": "कृष्ण ने सुदामा का स्वागत किया और चावल स्वीकार किए।",
+        "scriptural_status": "LEGACY_UNVALIDATED",
+    }]
+    assert find_duplicate(story, history) is not None
