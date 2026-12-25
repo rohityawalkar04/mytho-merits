@@ -579,6 +579,77 @@ SOURCE_DOSSIERS = {
          "Identify it as a textual/traditional account."],
         ["Inventing a long adventure or additional characters absent from the source."]
     ),
+
+    "saraswati_yajnavalkya": _dossier(
+        "याज्ञवल्क्य और माँ सरस्वती की स्तुति",
+        "Devi Bhagavata Purana, Book 9, chapter 5",
+        [_ref("Devi Bhagavata Purana 9.5", DEVI_BHAGAVATA,
+              "The chapter is a Saraswati stotra by Yajnavalkya. Treat it as a devotional discourse retelling; do not invent a separate miraculous plot beyond the chapter.")],
+        ["Identify the episode as Yajnavalkya's hymn to Saraswati.",
+         "Keep the retelling focused on prayer, knowledge and the hymn."],
+        ["Inventing a battle, curse or boon not stated in the chapter."]
+    ),
+    "samudra_lakshmi": _dossier(
+        "समुद्र मंथन से माता लक्ष्मी का प्राकट्य",
+        "Bhagavata Purana, Eighth Skandha, chapters 8.6–8.8; Devi Bhagavata Purana, Book 9, chapter 41",
+        [
+            _ref("Bhagavata Purana 8.6–8.8", BHAGAVATA,
+                 "The ocean is churned; after the poison episode, Lakshmi manifests among the treasures and chooses Vishnu."),
+            _ref("Devi Bhagavata Purana 9.41", DEVI_BHAGAVATA,
+                 "A separate Shakta telling of the churning of the ocean and the appearance of Lakshmi.")
+        ],
+        ["Keep the selected Purana's sequence and details consistent.",
+         "Lakshmi's appearance is a distinct event within the larger churning narrative."],
+        ["Claiming all texts give identical lists or order of treasures."]
+    ),
+    "samudra_mohini": _dossier(
+        "मोहिनी अवतार और अमृत का वितरण",
+        "Bhagavata Purana, Eighth Skandha, chapters 8.8–8.12",
+        [_ref("Bhagavata Purana 8.8–8.12", BHAGAVATA,
+              "After the churning and emergence of nectar, Vishnu manifests as Mohini; the nectar is distributed, and the conflict between Devas and Asuras continues.")],
+        ["Mohini is Vishnu's form in this Bhagavata account.",
+         "Keep the distribution of nectar and the ensuing conflict in source order."],
+        ["Portraying Mohini as a separate goddess unrelated to Vishnu in this source account."]
+    ),
+    "vishnu_purana_dhruva": _dossier(
+        "विष्णु पुराण में ध्रुव की तपस्या",
+        "Vishnu Purana, Book 1, chapters 11–12",
+        [_ref("Vishnu Purana 1.11–1.12",
+              "https://nithinpalal.com/granthalaya/purana/vishnu/1-12",
+              "Dhruva undertakes penance to attain an exalted position; in this Vishnu Purana version the seven sages guide him and Vishnu grants the boon. This version differs in details from Bhagavata Purana 4.8–4.12.")],
+        ["Identify this specifically as the Vishnu Purana version.",
+         "Do not import Narada's guidance or other Bhagavata-specific details without noting a variant."],
+        ["Blending the Bhagavata and Vishnu Purana versions without attribution."]
+    ),
+    "vishnu_purana_prahlada": _dossier(
+        "विष्णु पुराण में प्रह्लाद की भक्ति",
+        "Vishnu Purana, Book 1, chapters 17–20",
+        [_ref("Vishnu Purana 1.17–1.20",
+              "https://nithinpalal.com/granthalaya/purana/vishnu/1-17",
+              "The narrative recounts Prahlada's devotion to Vishnu despite Hiranyakashipu's hostility, the attempts to harm him and Vishnu's protection in the Narasimha form.")],
+        ["Attribute this account to the Vishnu Purana.",
+         "Prahlada's devotion and his father's hostility are central."],
+        ["Importing Bhagavata-only dialogue or scene details as if present in this recension."]
+    ),
+    "vishnu_purana_manthan": _dossier(
+        "विष्णु पुराण में समुद्र मंथन",
+        "Vishnu Purana, Book 1, chapter 1.9",
+        [_ref("Vishnu Purana 1.9", "https://nithinpalal.com/granthalaya/purana/vishnu/1-9",
+              "The chapter narrates Durvasa's curse following Indra's disrespect of the garland, the loss of prosperity, and the Devas and Asuras churning the ocean to recover it.")],
+        ["Durvasa's garland and Indra's disrespect precede the loss of prosperity.",
+         "The churning is undertaken to recover prosperity."],
+        ["Claiming the chapter begins with the poison or with Lakshmi's emergence."]
+    ),
+    "narasimha_manifestation": _dossier(
+        "भगवान नृसिंह का प्राकट्य",
+        "Bhagavata Purana, Seventh Skandha, chapters 7.8–7.9",
+        [_ref("Bhagavata Purana 7.8–7.9", BHAGAVATA,
+              "Narasimha manifests from the pillar in response to Hiranyakashipu's challenge, slays him in the threshold setting described by the text, and is praised by Prahlada.")],
+        ["Narasimha's form is neither simply human nor simply lion.",
+         "The time, place and circumstances of the slaying must follow the chapter."],
+        ["Changing the threshold, time or manner of the event into an unrelated battle."]
+    ),
+
 }
 
 CATEGORY_EPISODES = {
@@ -589,11 +660,11 @@ CATEGORY_EPISODES = {
     "hanuman": ["hanuman_leap", "hanuman_sita", "hanuman_lanka"],
     "parvati": ["parvati_birth", "parvati_penance", "parvati_marriage"],
     "durga": ["mahishasura", "chanda_munda", "raktabija", "shumbha_nishumbha"],
-    "lakshmi": ["lakshmi_ganga_saraswati", "lakshmi_birth", "neelkanth"],
-    "saraswati": ["satyavrata", "lakshmi_ganga_saraswati", "lakshmi_birth"],
+    "lakshmi": ["samudra_lakshmi", "lakshmi_birth", "lakshmi_ganga_saraswati"],
+    "saraswati": ["satyavrata", "saraswati_yajnavalkya", "lakshmi_ganga_saraswati"],
     "kartikeya": ["kartikeya_birth", "tarakasura"],
     "vishnu": ["vamana_bali", "matsya", "varaha", "dhruva"],
-    "narasimha": ["prahlada", "prahlada"],
+    "narasimha": ["prahlada", "narasimha_manifestation"],
     "surya": ["aditya_hridayam", "karna_birth", "akshaya_patra"],
     "krishna_bala": ["putana", "damodara", "kaliya"],
     "shiva_parvati": ["parvati_penance", "parvati_marriage", "daksha_yajna"],
@@ -601,11 +672,11 @@ CATEGORY_EPISODES = {
     "mahabharata": ["karna_birth", "nala_damayanti", "savitri_satyavan", "akshaya_patra"],
     "bhagavad_gita": ["gita_arjuna", "gita_vishvarupa", "gita_karma"],
     "shiva_purana": ["ganesha_birth", "ganesha_marriage", "daksha_yajna", "tripura", "parvati_marriage"],
-    "vishnu_purana": ["dhruva", "prahlada", "neelkanth"],
+    "vishnu_purana": ["vishnu_purana_manthan", "vishnu_purana_dhruva", "vishnu_purana_prahlada"],
     "bhagavata_purana": ["sudama", "govardhan", "dhruva", "prahlada", "gajendra", "vamana_bali"],
     "garuda_purana": ["garuda_boon", "garuda_kashyapa"],
     "devi_bhagavata": ["satyavrata", "lakshmi_ganga_saraswati", "lakshmi_birth"],
-    "samudra_manthan": ["neelkanth", "lakshmi_ganga_saraswati", "lakshmi_birth"],
+    "samudra_manthan": ["neelkanth", "samudra_lakshmi", "samudra_mohini"],
     "devotees": ["sudama", "dhruva", "prahlada", "gajendra", "amabarisha", "satyavrata"],
 }
 
