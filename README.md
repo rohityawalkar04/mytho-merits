@@ -13,7 +13,7 @@ Source registry:
 - `src/topic_catalog.py` exposes the category selector.
 - `src/scriptural_validator.py` retrieves the exact episode dossier and blocks any topic that does not resolve to one unique dossier.
 
-**Source-quality limitation:** the registry is source-anchored and AI-assisted; it is not a scholarly edition or a human scholar's certification. It uses named translations and online text editions. Garuda Purana entries explicitly identify an abridged translation where applicable. Bhagavad Gita options are dialogue/teaching retellings, not separate action adventures. Different Puranas and regional traditions can tell the same episode differently; each dossier requires the model to stay within the named version. Human review remains appropriate before public release.
+**Source-quality limitation:** the registry is source-anchored and AI-assisted; it is not a scholarly edition or a human scholar's certification. At generation time, the reviewer checks the stored passage summaries and factual guardrails; it does not fetch and collate the full primary text live. The URLs are reference anchors for human verification. It uses named translations and online text editions. Garuda Purana entries explicitly identify an abridged translation where applicable. Bhagavad Gita options are dialogue/teaching retellings, not separate action adventures. Different Puranas and regional traditions can tell the same episode differently; each dossier requires the model to stay within the named version. Human review remains appropriate before public release.
 
 ## Automatic story generation and quality gates
 
